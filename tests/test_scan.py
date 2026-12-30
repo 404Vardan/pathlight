@@ -1,4 +1,5 @@
 """Tests for the scanner, on small real folders inside the project."""
+import errno
 import os
 import shutil
 import socket
@@ -165,6 +166,28 @@ class WhatCouldNotBeChecked(ScanCase):
         self.assertTrue(self.items()[path].entry.has_acl)
         self.assertEqual(self.stats.acl, 1)
 
+    def test_a_failed_acl_check_is_counted_not_called_safe(self):
+        bad, gone = self.make("bad"), self.make("gone")
+        real = os.listxattr
+
+        def listxattr(path, **options):
+            if path == bad:
+                raise OSError(errno.EIO, "disk error")
+            if path == gone:
+                raise FileNotFoundError(errno.ENOENT, "gone")
+            return real(path, **options)
+
+        with mock.patch.object(scan_module.os, "listxattr", listxattr):
+            found = self.items()
+        self.assertEqual(set(found), {self.top})
+        self.assertEqual((self.stats.unreadable, self.stats.vanished), (1, 1))
+
+    def test_a_filesystem_without_acls_is_fine(self):
+        path = self.make("file")
+        error = OSError(errno.ENOTSUP, "not supported")
+        with mock.patch.object(scan_module.os, "listxattr", side_effect=error):
+            self.assertFalse(self.items()[path].entry.has_acl)
+
     def test_other_filesystems_are_skipped_and_counted(self):
         self.make("mounted", "x")
         real = os.lstat
@@ -198,6 +221,11 @@ class StartFolder(ScanCase):
             scan(self.path("nothing"), self.stats)
         with self.assertRaisesRegex(ScanError, "not a folder"):
             scan(self.make("file"), self.stats)
+
+    def test_empty_and_impossible_names_give_a_clear_error(self):
+        for start in ("", "a\0b"):
+            with self.assertRaisesRegex(ScanError, "not a folder name"):
+                scan(start, self.stats)
 
     def test_proc_and_sys_are_refused(self):
         for start in ("/proc", "/sys/kernel"):

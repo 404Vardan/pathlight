@@ -138,6 +138,12 @@ class Links(unittest.TestCase):
         self.assertFalse(answer.can_read or answer.can_write or answer.can_run)
         self.assertTrue(answer.can_delete)
 
+    def test_a_link_is_never_a_firm_no(self):
+        link = Entry("link", "link", 0o777, 1001, 2001)
+        self.assertIn("target", check_access([OPEN], link, STRANGER).unsure)
+        # Behind a closed folder the link cannot even be reached, so that is firm.
+        self.assertEqual(check_access([folder(0o700)], link, STRANGER).unsure, "")
+
 
 class Acl(unittest.TestCase):
     def test_acl_on_the_file_or_a_folder_makes_us_unsure(self):

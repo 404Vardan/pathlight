@@ -3,6 +3,7 @@
 Files are never opened. Links are never followed. Anything we could not look
 at is counted, so that silence is never mistaken for safety.
 """
+import errno
 import os
 import stat
 from dataclasses import dataclass
@@ -44,8 +45,10 @@ def read_mountinfo():
 def has_acl(path):
     try:
         return ACL in os.listxattr(path, follow_symlinks=False)
-    except OSError:
-        return False   # this filesystem has no ACLs, or the file just vanished
+    except OSError as error:
+        if error.errno == errno.ENOTSUP:
+            return False   # this filesystem has no ACLs at all
+        raise   # we do not know, and must not call that safe
 
 
 def describe(path, info):
@@ -59,6 +62,8 @@ def describe(path, info):
 
 def check_start(start):
     """Return the real path of the start folder, or explain why we cannot scan it."""
+    if not start or "\0" in start:
+        raise ScanError(f"{start!r} is not a folder name.")
     path = os.path.realpath(start)
     if not os.path.lexists(path):
         raise ScanError(f"{start!r} does not exist, or a folder above it is closed to you.")
@@ -133,16 +138,16 @@ def walk(start, above, stats):
             path = os.path.join(folder.path, name)
             try:
                 info = os.lstat(path)
+                if info.st_dev != device:
+                    stats.other_filesystem += 1
+                    continue
+                item = Item(path, inside, describe(path, info))
             except FileNotFoundError:
                 stats.vanished += 1
                 continue
             except OSError:
                 stats.unreadable += 1
                 continue
-            if info.st_dev != device:
-                stats.other_filesystem += 1
-                continue
-            item = Item(path, inside, describe(path, info))
             count(item.entry, stats)
             yield item
             if item.entry.kind == "dir":

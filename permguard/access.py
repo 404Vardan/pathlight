@@ -87,7 +87,7 @@ def check_access(folders, target, who):
     """Judge the whole path. `folders` runs from the top to the direct parent."""
     blocked_by = first_block(folders, who)
     reachable = blocked_by is None
-    # The mode of a link is always 777 and means nothing, so we claim nothing.
+    # The mode of a link is always 777 and means nothing. See doubt() below.
     usable = reachable and target.kind != "link"
     return Access(
         reachable=reachable,
@@ -96,12 +96,15 @@ def check_access(folders, target, who):
         can_delete=reachable and bool(folders) and may_remove(folders[-1], target, who),
         can_run=usable and allows(target, who, X),
         blocked_by=blocked_by,
-        unsure=acl_doubt(folders, target, blocked_by),
+        unsure=doubt(folders, target, blocked_by),
     )
 
 
-def acl_doubt(folders, target, blocked_by):
-    """An ACL can give more or less than the mode shows, so say so."""
+def doubt(folders, target, blocked_by):
+    """Reasons why read, write and run may be wrong here, or ""."""
+    if blocked_by is None and target.kind == "link":
+        return "link: its target was not checked"
+    # An ACL can give more or less than the mode shows.
     # Past a folder that surely blocks, nothing can change the answer.
     path = [*folders, target] if blocked_by is None else folders[:blocked_by + 1]
     names = [entry.name for entry in path if entry.has_acl]
