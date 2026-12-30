@@ -17,13 +17,14 @@ import gzip
 import json
 import os
 import platform
+import re
 import subprocess
 import sys
 
 from experiments.baseline import mode_only
 from lab.ask_kernel import ask, have_root
 from lab.ids import IDS, LabError, check_all_unused
-from lab.make_tree import build, lab_folder, random_plan, snapshot
+from lab.make_tree import build, home, lab_folder, random_plan, snapshot, stop_cleanly
 from permguard.access import Entry, can_move, check_access
 
 PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -40,8 +41,12 @@ def file_name(work, seed, step):
     return os.path.join(work, f"seed-{seed:02d}-{step}.json")
 
 
-def save(path, data):
-    with open(path, "w") as f:
+def save(path, data, for_user=False):
+    """Write a new file. "x" refuses an existing name, and never follows a link."""
+    with open(path, "x") as f:
+        if for_user:
+            # Files made under sudo should still belong to the person at the keyboard.
+            os.fchown(f.fileno(), int(os.environ["SUDO_UID"]), int(os.environ["SUDO_GID"]))
         json.dump(data, f)
 
 
@@ -50,9 +55,34 @@ def load(path):
         return json.load(f)
 
 
-def give_to_user(path):
-    """Files made under sudo should still belong to the person at the keyboard."""
-    os.chown(path, int(os.environ["SUDO_UID"]), int(os.environ["SUDO_GID"]))
+def prepare(work):
+    """Make the work folder and remove our own files from an earlier run."""
+    work = os.path.abspath(work)
+    if os.path.realpath(work) != work or not work.startswith(PROJECT + "/"):
+        raise LabError("The work folder must be inside this project, and not a link.")
+    missing = []
+    folder = work
+    while not os.path.isdir(folder):
+        missing.append(folder)
+        folder = os.path.dirname(folder)
+    for folder in reversed(missing):
+        os.mkdir(folder)
+        os.chown(folder, int(os.environ["SUDO_UID"]), int(os.environ["SUDO_GID"]))
+    for name in os.listdir(work):
+        if re.fullmatch(r"run\.json|seed-\d+-(question|predicted|kernel)\.json", name):
+            os.unlink(os.path.join(work, name))
+    return work
+
+
+def code_version(**as_user):
+    done = subprocess.run(["git", "describe", "--always", "--dirty"], cwd=PROJECT, check=True,
+                          capture_output=True, text=True, env={**os.environ, "HOME": home()}, **as_user)
+    return done.stdout.strip()
+
+
+def normal_user():
+    """Options that make subprocess.run drop root."""
+    return {"user": int(os.environ["SUDO_UID"]), "group": int(os.environ["SUDO_GID"]), "extra_groups": []}
 
 
 # ---- step 2: predict
@@ -85,7 +115,7 @@ def folders_down_to(entries, folder):
 
 
 def predict_file(work, seed):
-    if os.path.exists(file_name(work, seed, "kernel")):
+    if os.path.lexists(file_name(work, seed, "kernel")):
         raise LabError("Predictions must be made before the kernel answers.")
     save(file_name(work, seed, "predicted"), predict(load(file_name(work, seed, "question"))))
 
@@ -96,15 +126,18 @@ def run(seeds, files, work):
     if not have_root() or "SUDO_UID" not in os.environ:
         raise LabError("This part needs sudo, from your normal account.")
     check_all_unused()
-    new_folders = [p for p in (os.path.dirname(work), work) if not os.path.isdir(p)]
-    os.makedirs(work, exist_ok=True)
-    for path in new_folders:
-        give_to_user(path)
-    for old in glob.glob(os.path.join(glob.escape(work), "seed-*.json")):
-        os.unlink(old)
+    work = prepare(work)
+    old = glob.glob(os.path.join(glob.escape(PROJECT), "tmp-lab-*"))
+    if old:
+        print("Left over from a run that was cut off, safe to delete:", *old)
     for seed in range(seeds):
         run_seed(seed, files, work)
         print(f"seed {seed}: {files} files, {len(IDS)} people, done", flush=True)
+    # Written last, so an unfinished run can be recognised.
+    save(os.path.join(work, "run.json"), {
+        "commit": code_version(**(normal_user() if os.geteuid() == 0 else {})),
+        "finished": datetime.datetime.now().isoformat(timespec="seconds"),
+        "python": platform.python_version(), "kernel": platform.release()}, for_user=True)
 
 
 def run_seed(seed, files, work):
@@ -115,26 +148,21 @@ def run_seed(seed, files, work):
         before = snapshot(folder)
         if len(before) != len(plan):
             raise LabError("the folder on the disk is not the one we planned")
-        question = file_name(work, seed, "question")
-        save(question, {"rows": before, "moves": moves})
-        give_to_user(question)
+        save(file_name(work, seed, "question"), {"rows": before, "moves": moves}, for_user=True)
         predict_as_normal_user(work, seed)
         answers = {}
         for name, who in IDS.items():
             answers[name] = ask(folder, moves, who)
             if snapshot(folder) != before:
                 raise LabError(f"the folder changed while testing as {name}")
-    kernel = file_name(work, seed, "kernel")
-    save(kernel, answers)
-    give_to_user(kernel)
+    save(file_name(work, seed, "kernel"), answers, for_user=True)
 
 
 def predict_as_normal_user(work, seed):
     # PermGuard never runs as root, not even here.
     subprocess.run(
         [sys.executable, "-B", "-m", "experiments.a1", "predict", "--work", work, "--seed", str(seed)],
-        cwd=PROJECT, check=True, extra_groups=[],
-        user=int(os.environ["SUDO_UID"]), group=int(os.environ["SUDO_GID"]))
+        cwd=PROJECT, check=True, **normal_user())
 
 
 # ---- compare
@@ -148,6 +176,7 @@ def tally(kernel, said, action):
     return {
         "checked": len(answered),
         "kernel_yes": sum(truth for truth, _ in pairs),
+        "said_yes": sum(guess for _, guess in answered),
         "correct": sum(truth == guess for truth, guess in answered),
         "false_alarms": sum(guess and not truth for truth, guess in answered),
         "missed": sum(truth and not guess for truth, guess in answered),
@@ -160,16 +189,29 @@ def letters(answers):
                    for action, letter in zip(ACTIONS, "rwxdm"))
 
 
+def groups_of(question):
+    """{row of the table: (person, files)}. The person called "owner" owns only
+    some of the files, so their answers for other people's files are kept apart."""
+    files = {r["path"]: r["uid"] for r in question["rows"] if r["kind"] == "file"}
+    own = {path for path, uid in files.items() if uid == IDS["owner"].uid}
+    return {"owner": ("owner", own), "owner, others' files": ("owner", files.keys() - own),
+            "member": ("member", set(files)), "stranger": ("stranger", set(files))}
+
+
+def only(answers, paths):
+    return {path: answer for path, answer in answers.items() if path in paths}
+
+
 def compare(work, results):
-    seeds = sorted(glob.glob(os.path.join(glob.escape(work), "seed-*-kernel.json")))
-    if not seeds:
-        raise LabError("Nothing to compare. Do the sudo part first.")
-    totals = {m: {n: {a: {} for a in ACTIONS} for n in IDS} for m in METHODS}
+    done = sum(os.path.exists(file_name(work, seed, "kernel")) for seed in range(SEEDS))
+    if done < SEEDS or not os.path.exists(os.path.join(work, "run.json")):
+        raise LabError(f"The run is not complete ({done} of {SEEDS} seeds), or was made by older code. Do the sudo part first.")
+    totals = {method: {} for method in METHODS}
     files = 0
     with gzip.open(os.path.join(results, "raw.csv.gz"), "wt", newline="", encoding="utf-8") as out:
         table = csv.writer(out)
         table.writerow(["seed", "person", "path", "kernel", *METHODS])
-        for number in range(len(seeds)):
+        for number in range(SEEDS):
             kernel = load(file_name(work, number, "kernel"))
             said = load(file_name(work, number, "predicted"))
             files += len(kernel["stranger"])
@@ -177,15 +219,15 @@ def compare(work, results):
                 for path, truth in kernel[name].items():
                     table.writerow([number, name, path, letters(truth),
                                     *(letters(said[m][name][path]) for m in METHODS)])
+            for group, (name, paths) in groups_of(load(file_name(work, number, "question"))).items():
+                truth = only(kernel[name], paths)
                 for method in METHODS:
+                    guess = only(said[method][name], paths)
                     for action in ACTIONS:
-                        add(totals[method][name][action], tally(kernel[name], said[method][name], action))
-    summary = {
-        "experiment": "A1", "made": datetime.datetime.now().isoformat(timespec="seconds"),
-        "python": platform.python_version(), "kernel": platform.release(),
-        "commit": subprocess.run(["git", "describe", "--always", "--dirty"], cwd=PROJECT, check=True,
-                                 capture_output=True, text=True).stdout.strip(),
-        "seeds": len(seeds), "files": files, "totals": totals}
+                        total = totals[method].setdefault(group, {}).setdefault(action, {})
+                        add(total, tally(truth, guess, action))
+    summary = {"experiment": "A1", "run": load(os.path.join(work, "run.json")),
+               "seeds": SEEDS, "files": files, "totals": totals}
     with open(os.path.join(results, "summary.json"), "w") as f:
         json.dump(summary, f, indent=2)
     return summary
@@ -198,32 +240,35 @@ def add(total, counts):
 
 def show(summary):
     print(f"{summary['seeds']} seeds, {summary['files']} files")
-    print(f"{'method':<10} {'person':<9} {'action':<7}"
-          f"{'checked':>8} {'really yes':>11} {'correct':>8} {'false alarms':>13} {'missed':>7}")
+    # Not "correct": most true answers are no, so always saying no would look good.
+    print(f"{'method':<10} {'person':<21} {'action':<7}{'files':>6} {'really yes':>11}"
+          f" {'said yes':>9} {'false alarms':>13} {'missed':>7} {'yes was right':>14}")
     for method, people in summary["totals"].items():
         for name, actions in people.items():
             for action, c in actions.items():
-                start = f"{method:<10} {name:<9} {action:<7}"
-                if c["checked"]:
-                    print(f"{start}{c['checked']:>8} {c['kernel_yes']:>11} {c['correct']:>8}"
-                          f" {c['false_alarms']:>13} {c['missed']:>7}")
-                else:
-                    print(f"{start}{'-':>8} {c['kernel_yes']:>11}   cannot say")
+                start = f"{method:<10} {name:<21} {action:<7}"
+                if not c["checked"]:
+                    print(f"{start}{'-':>6} {c['kernel_yes']:>11}   cannot say")
+                    continue
+                right = (c["said_yes"] - c["false_alarms"]) / c["said_yes"] if c["said_yes"] else 0
+                print(f"{start}{c['checked']:>6} {c['kernel_yes']:>11} {c['said_yes']:>9}"
+                      f" {c['false_alarms']:>13} {c['missed']:>7} {right:>14.1%}")
 
 
 def main():
     parser = argparse.ArgumentParser(prog="experiments.a1", description="Experiment A1")
     parser.add_argument("step", choices=("run", "predict", "compare"))
-    parser.add_argument("--work", default=WORK)
+    parser.add_argument("--work", default=WORK, help="for predict only")
     parser.add_argument("--seed", type=int, default=0)
     options = parser.parse_args()
     try:
         if options.step == "run":
-            run(SEEDS, FILES, options.work)
+            stop_cleanly()
+            run(SEEDS, FILES, WORK)
         elif options.step == "predict":
             predict_file(options.work, options.seed)
         else:
-            show(compare(options.work, RESULTS))
+            show(compare(WORK, RESULTS))
     except LabError as error:
         sys.exit(f"Stopped: {error}")
 

@@ -3,6 +3,7 @@ import json
 import os
 import tempfile
 import unittest
+from unittest import mock
 
 from experiments import a1
 from experiments.baseline import mode_only
@@ -66,19 +67,70 @@ class Compare(unittest.TestCase):
         kernel = {"a": {"read": True}, "b": {"read": True}, "c": {"read": False}, "d": {"read": False}}
         said = {"a": {"read": True}, "b": {"read": False}, "c": {"read": True}, "d": {"read": False}}
         self.assertEqual(a1.tally(kernel, said, "read"), {
-            "checked": 4, "kernel_yes": 2, "correct": 2, "false_alarms": 1, "missed": 1})
+            "checked": 4, "kernel_yes": 2, "said_yes": 2, "correct": 2, "false_alarms": 1, "missed": 1})
 
     def test_no_answer_is_not_counted_as_right_or_wrong(self):
         self.assertEqual(a1.tally({"a": {"move": True}}, {"a": {"move": None}}, "move"), {
-            "checked": 0, "kernel_yes": 1, "correct": 0, "false_alarms": 0, "missed": 0})
+            "checked": 0, "kernel_yes": 1, "said_yes": 0, "correct": 0, "false_alarms": 0, "missed": 0})
 
     def test_a_different_set_of_files_is_an_error(self):
         with self.assertRaisesRegex(LabError, "different files"):
             a1.tally({"a": {"read": True}}, {}, "read")
 
+    def test_owner_rows_hold_only_files_that_person_owns(self):
+        rows = [row("a", "file", 0o600), {**row("b", "file", 0o600), "uid": OWNERS[1]}]
+        self.assertEqual(a1.groups_of({"rows": rows}), {
+            "owner": ("owner", {"a"}), "owner, others' files": ("owner", {"b"}),
+            "member": ("member", {"a", "b"}), "stranger": ("stranger", {"a", "b"})})
+
+    def test_an_unfinished_run_is_not_counted(self):
+        with tempfile.TemporaryDirectory(prefix="tmp-test-", dir=a1.PROJECT) as work:
+            a1.save(a1.file_name(work, 0, "kernel"), {})
+            with self.assertRaisesRegex(LabError, "1 of 20"):
+                a1.compare(work, work)
+            self.assertFalse(os.path.exists(os.path.join(work, "summary.json")))
+
     def test_letters_show_yes_no_and_no_answer(self):
         self.assertEqual(a1.letters(
             {"read": True, "write": False, "run": True, "delete": None, "move": None}), "r-x??")
+
+
+class SafeAsRoot(unittest.TestCase):
+    """What `run` does with root's power, tried here as a normal user."""
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory(prefix="tmp-test-", dir=a1.PROJECT)
+        self.addCleanup(folder.cleanup)
+        self.top = folder.name
+        # Under real sudo these are already set, and must stay as they are.
+        ids = {"SUDO_UID": os.environ.get("SUDO_UID", str(os.getuid())),
+               "SUDO_GID": os.environ.get("SUDO_GID", str(os.getgid()))}
+        for patch in (mock.patch.dict(os.environ, ids), mock.patch.object(a1, "run_seed"),
+                      mock.patch.object(a1, "have_root", return_value=True)):
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def test_only_our_own_old_files_are_removed(self):
+        for name in ("seed-notes.json", "seed-01-kernel.json", "mine.json"):
+            a1.save(os.path.join(self.top, name), {})
+        a1.run(1, 20, self.top)
+        self.assertEqual(sorted(os.listdir(self.top)), ["mine.json", "run.json", "seed-notes.json"])
+
+    def test_folders_outside_the_project_or_behind_a_link_are_refused(self):
+        link = os.path.join(self.top, "link")
+        os.symlink("/tmp", link)
+        for work in ("/tmp", link, os.path.join(link, "x"), a1.PROJECT + "/../x"):
+            with self.assertRaisesRegex(LabError, "inside this project"):
+                a1.run(1, 20, work)
+
+    def test_saving_never_writes_through_a_link(self):
+        target, link = os.path.join(self.top, "target"), os.path.join(self.top, "seed-00-kernel.json")
+        os.symlink(target, link)
+        with self.assertRaises(FileExistsError):
+            a1.save(link, {}, for_user=True)
+        self.assertFalse(os.path.exists(target))
+        with self.assertRaisesRegex(LabError, "before"):
+            a1.predict_file(self.top, 0)
 
 
 class Run(unittest.TestCase):
