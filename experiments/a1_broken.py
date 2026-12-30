@@ -39,10 +39,26 @@ def no_path(folders, who):
     return None
 
 
+def no_folder_owner(folder, target, who):
+    """Wrong: forgets that the owner of a sticky folder may delete anything in it."""
+    may = no_sticky(folder, target, who)
+    return may and (not folder.mode & access.STICKY or who.uid in (0, target.uid))
+
+
+def group_first(entry, who, bit):
+    """Wrong: looks at the group before the owner."""
+    shift = 3 if entry.gid in who.gids else 6 if who.uid == entry.uid else 0
+    return entry.mode >> shift & bit != 0
+
+
+# The first three say yes too often. The last two say no too often, which is
+# worse in an auditor: it would overlook real access.
 BREAKS = {
     "first class": ("allows", any_class),
     "sticky": ("may_remove", no_sticky),
     "path": ("first_block", no_path),
+    "sticky folder owner": ("may_remove", no_folder_owner),
+    "group before owner": ("allows", group_first),
 }
 
 
@@ -92,12 +108,12 @@ def main():
             results[rule] = count_wrong(kernel)
     with open(os.path.join(a1.RESULTS, "broken.json"), "w") as f:
         json.dump(results, f, indent=2)
-    print(f"{'rule broken':<16}{'false alarms':>13}{'missed':>8}   wrong answers by action")
+    print(f"{'rule broken':<21}{'false alarms':>13}{'missed':>8}   wrong answers by action")
     for rule, actions in results.items():
         alarms = sum(c["false_alarms"] for c in actions.values())
         missed = sum(c["missed"] for c in actions.values())
         detail = ", ".join(f"{a} {c['false_alarms'] + c['missed']}" for a, c in actions.items())
-        print(f"{rule:<16}{alarms:>13}{missed:>8}   {detail}")
+        print(f"{rule:<21}{alarms:>13}{missed:>8}   {detail}")
 
 
 if __name__ == "__main__":

@@ -86,5 +86,49 @@
       "false_alarms": 11203,
       "missed": 0
     }
+  },
+  "sticky folder owner": {
+    "read": {
+      "false_alarms": 0,
+      "missed": 0
+    },
+    "write": {
+      "false_alarms": 0,
+      "missed": 0
+    },
+    "run": {
+      "false_alarms": 0,
+      "missed": 0
+    },
+    "delete": {
+      "false_alarms": 0,
+      "missed": 96
+    },
+    "move": {
+      "false_alarms": 0,
+      "missed": 21
+    }
+  },
+  "group before owner": {
+    "read": {
+      "false_alarms": 1075,
+      "missed": 1069
+    },
+    "write": {
+      "false_alarms": 1088,
+      "missed": 1005
+    },
+    "run": {
+      "false_alarms": 1072,
+      "missed": 1032
+    },
+    "delete": {
+      "false_alarms": 926,
+      "missed": 1563
+    },
+    "move": {
+      "false_alarms": 246,
+      "missed": 459
+    }
   }
 }

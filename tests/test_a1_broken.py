@@ -15,8 +15,9 @@ QUESTION = {
     "rows": [
         row(".", "dir", 0o755), row("sticky", "dir", 0o1777), row("private", "dir", 0o700),
         row("sticky/a", "file", 0o604), row("private/b", "file", 0o666),
+        {**row("sticky/c", "file", 0o600), "uid": OWNERS[1]},
     ],
-    "moves": {"sticky/a": ".", "private/b": "."},
+    "moves": {"sticky/a": ".", "private/b": ".", "sticky/c": "."},
 }
 
 
@@ -33,6 +34,13 @@ class BrokenRules(unittest.TestCase):
         self.assertTrue(self.answers("first class")["member"]["sticky/a"]["read"])
         self.assertFalse(good["stranger"]["private/b"]["read"])
         self.assertTrue(self.answers("path")["stranger"]["private/b"]["read"])
+
+    def test_some_breaks_are_too_strict_so_real_access_is_missed(self):
+        good = a1.predict(QUESTION)["permguard"]
+        self.assertTrue(good["owner"]["sticky/a"]["read"])
+        self.assertFalse(self.answers("group before owner")["owner"]["sticky/a"]["read"])
+        self.assertTrue(good["owner"]["sticky/c"]["delete"])
+        self.assertFalse(self.answers("sticky folder owner")["owner"]["sticky/c"]["delete"])
 
     def test_the_rule_works_again_afterwards(self):
         good = a1.predict(QUESTION)
