@@ -6,11 +6,14 @@ skipped without it:
     sudo python3 -B -m unittest -v tests.test_lab
 """
 import os
+import signal
+import subprocess
+import sys
 import tempfile
 import unittest
 from unittest import mock
 
-from lab import ask_kernel
+from lab import ask_kernel, make_tree
 from lab.ask_kernel import ask, become, try_all
 from lab.ids import GROUPS, IDS, OWNERS, LabError, check_unused
 from lab.make_tree import (
@@ -105,6 +108,26 @@ class SafeFolder(unittest.TestCase):
                 build([mine(".", "dir", 0o755), mine("shut", "dir", 0o000)], folder)
                 1 / 0
         self.assertFalse(os.path.exists(folder))
+
+    def test_no_folder_is_made_if_the_project_is_outside_home(self):
+        with tempfile.TemporaryDirectory(dir="/tmp") as elsewhere, \
+                mock.patch.object(make_tree, "PROJECT", elsewhere):
+            with self.assertRaisesRegex(LabError, "home"):
+                with lab_folder():
+                    pass
+            self.assertEqual(os.listdir(elsewhere), [])
+
+    def test_folder_is_removed_when_the_program_is_told_to_stop(self):
+        code = ("import time\nfrom lab.make_tree import *\nstop_cleanly()\n"
+                "with lab_folder() as f:\n    print(f, flush=True)\n    time.sleep(30)\n")
+        for stop in (signal.SIGTERM, signal.SIGHUP):
+            with subprocess.Popen([sys.executable, "-B", "-c", code], cwd=make_tree.PROJECT,
+                                  stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True) as program:
+                folder = program.stdout.readline().strip()
+                self.assertTrue(os.path.isdir(folder))
+                program.send_signal(stop)
+                program.wait(10)
+            self.assertFalse(os.path.exists(folder))
 
     def test_clean_up_does_not_follow_a_link_out(self):
         with tempfile.TemporaryDirectory(prefix="tmp-test-", dir=".") as outside:

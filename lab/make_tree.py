@@ -13,7 +13,9 @@ import os
 import pwd
 import random
 import shutil
+import signal
 import stat
+import sys
 import tempfile
 from dataclasses import dataclass
 
@@ -78,18 +80,30 @@ def home():
     return os.path.expanduser("~")
 
 
-def check_ours(folder):
-    """Stop unless `folder` is in the home folder and carries our marker."""
+def check_in_home(folder):
     real = os.path.realpath(folder)
     if not real.startswith(os.path.realpath(home()) + "/"):
         raise LabError(f"{folder!r} is not inside the home folder.")
+    return real
+
+
+def check_ours(folder):
+    """Stop unless `folder` is in the home folder and carries our marker."""
+    real = check_in_home(folder)
     if not os.path.isfile(os.path.join(real, MARKER)):
         raise LabError(f"The lab did not make {folder!r}, so it will not touch it.")
+
+
+def stop_cleanly():
+    """Let the clean-up run if the terminal is closed or the program is stopped."""
+    for number in (signal.SIGTERM, signal.SIGHUP):
+        signal.signal(number, lambda *_: sys.exit("Stopped early."))
 
 
 @contextlib.contextmanager
 def lab_folder():
     """A new private folder. It is removed at the end, even after an error."""
+    check_in_home(PROJECT)   # before making anything we could not remove
     folder = tempfile.mkdtemp(prefix="tmp-lab-", dir=PROJECT)   # mode 700
     with open(os.path.join(folder, MARKER), "x"):
         pass
