@@ -1,46 +1,95 @@
 {
   "experiment": "A1",
-  "made": "2026-12-30T13:33:45",
-  "python": "3.14.4",
-  "kernel": "6.18.58.1-microsoft-standard-WSL2",
-  "commit": "b0cbacb",
+  "run": {
+    "commit": "8f316b3",
+    "finished": "2026-12-30T13:47:00",
+    "python": "3.14.4",
+    "kernel": "6.18.58.1-microsoft-standard-WSL2"
+  },
   "seeds": 20,
   "files": 30000,
   "totals": {
     "permguard": {
       "owner": {
         "read": {
-          "checked": 30000,
-          "kernel_yes": 3014,
-          "correct": 30000,
+          "checked": 15018,
+          "kernel_yes": 1486,
+          "said_yes": 1486,
+          "correct": 15018,
           "false_alarms": 0,
           "missed": 0
         },
         "write": {
-          "checked": 30000,
-          "kernel_yes": 2971,
-          "correct": 30000,
+          "checked": 15018,
+          "kernel_yes": 1437,
+          "said_yes": 1437,
+          "correct": 15018,
           "false_alarms": 0,
           "missed": 0
         },
         "run": {
-          "checked": 30000,
-          "kernel_yes": 3041,
-          "correct": 30000,
+          "checked": 15018,
+          "kernel_yes": 1518,
+          "said_yes": 1518,
+          "correct": 15018,
           "false_alarms": 0,
           "missed": 0
         },
         "delete": {
-          "checked": 30000,
-          "kernel_yes": 3997,
-          "correct": 30000,
+          "checked": 15018,
+          "kernel_yes": 2060,
+          "said_yes": 2060,
+          "correct": 15018,
           "false_alarms": 0,
           "missed": 0
         },
         "move": {
-          "checked": 30000,
-          "kernel_yes": 783,
-          "correct": 30000,
+          "checked": 15018,
+          "kernel_yes": 416,
+          "said_yes": 416,
+          "correct": 15018,
+          "false_alarms": 0,
+          "missed": 0
+        }
+      },
+      "owner, others' files": {
+        "read": {
+          "checked": 14982,
+          "kernel_yes": 1528,
+          "said_yes": 1528,
+          "correct": 14982,
+          "false_alarms": 0,
+          "missed": 0
+        },
+        "write": {
+          "checked": 14982,
+          "kernel_yes": 1534,
+          "said_yes": 1534,
+          "correct": 14982,
+          "false_alarms": 0,
+          "missed": 0
+        },
+        "run": {
+          "checked": 14982,
+          "kernel_yes": 1523,
+          "said_yes": 1523,
+          "correct": 14982,
+          "false_alarms": 0,
+          "missed": 0
+        },
+        "delete": {
+          "checked": 14982,
+          "kernel_yes": 1937,
+          "said_yes": 1937,
+          "correct": 14982,
+          "false_alarms": 0,
+          "missed": 0
+        },
+        "move": {
+          "checked": 14982,
+          "kernel_yes": 367,
+          "said_yes": 367,
+          "correct": 14982,
           "false_alarms": 0,
           "missed": 0
         }
@@ -49,6 +98,7 @@
         "read": {
           "checked": 30000,
           "kernel_yes": 2675,
+          "said_yes": 2675,
           "correct": 30000,
           "false_alarms": 0,
           "missed": 0
@@ -56,6 +106,7 @@
         "write": {
           "checked": 30000,
           "kernel_yes": 2755,
+          "said_yes": 2755,
           "correct": 30000,
           "false_alarms": 0,
           "missed": 0
@@ -63,6 +114,7 @@
         "run": {
           "checked": 30000,
           "kernel_yes": 2799,
+          "said_yes": 2799,
           "correct": 30000,
           "false_alarms": 0,
           "missed": 0
@@ -70,6 +122,7 @@
         "delete": {
           "checked": 30000,
           "kernel_yes": 1946,
+          "said_yes": 1946,
           "correct": 30000,
           "false_alarms": 0,
           "missed": 0
@@ -77,6 +130,7 @@
         "move": {
           "checked": 30000,
           "kernel_yes": 252,
+          "said_yes": 252,
           "correct": 30000,
           "false_alarms": 0,
           "missed": 0
@@ -86,6 +140,7 @@
         "read": {
           "checked": 30000,
           "kernel_yes": 1483,
+          "said_yes": 1483,
           "correct": 30000,
           "false_alarms": 0,
           "missed": 0
@@ -93,6 +148,7 @@
         "write": {
           "checked": 30000,
           "kernel_yes": 1511,
+          "said_yes": 1511,
           "correct": 30000,
           "false_alarms": 0,
           "missed": 0
@@ -100,6 +156,7 @@
         "run": {
           "checked": 30000,
           "kernel_yes": 1561,
+          "said_yes": 1561,
           "correct": 30000,
           "false_alarms": 0,
           "missed": 0
@@ -107,6 +164,7 @@
         "delete": {
           "checked": 30000,
           "kernel_yes": 833,
+          "said_yes": 833,
           "correct": 30000,
           "false_alarms": 0,
           "missed": 0
@@ -114,6 +172,7 @@
         "move": {
           "checked": 30000,
           "kernel_yes": 44,
+          "said_yes": 44,
           "correct": 30000,
           "false_alarms": 0,
           "missed": 0
@@ -123,36 +182,83 @@
     "mode_only": {
       "owner": {
         "read": {
-          "checked": 30000,
-          "kernel_yes": 3014,
-          "correct": 17978,
-          "false_alarms": 12022,
+          "checked": 15018,
+          "kernel_yes": 1486,
+          "said_yes": 7476,
+          "correct": 9028,
+          "false_alarms": 5990,
           "missed": 0
         },
         "write": {
-          "checked": 30000,
-          "kernel_yes": 2971,
-          "correct": 17999,
-          "false_alarms": 12001,
+          "checked": 15018,
+          "kernel_yes": 1437,
+          "said_yes": 7435,
+          "correct": 9020,
+          "false_alarms": 5998,
           "missed": 0
         },
         "run": {
-          "checked": 30000,
-          "kernel_yes": 3041,
-          "correct": 18027,
-          "false_alarms": 11973,
+          "checked": 15018,
+          "kernel_yes": 1518,
+          "said_yes": 7531,
+          "correct": 9005,
+          "false_alarms": 6013,
           "missed": 0
         },
         "delete": {
           "checked": 0,
-          "kernel_yes": 3997,
+          "kernel_yes": 2060,
+          "said_yes": 0,
           "correct": 0,
           "false_alarms": 0,
           "missed": 0
         },
         "move": {
           "checked": 0,
-          "kernel_yes": 783,
+          "kernel_yes": 416,
+          "said_yes": 0,
+          "correct": 0,
+          "false_alarms": 0,
+          "missed": 0
+        }
+      },
+      "owner, others' files": {
+        "read": {
+          "checked": 14982,
+          "kernel_yes": 1528,
+          "said_yes": 7560,
+          "correct": 8950,
+          "false_alarms": 6032,
+          "missed": 0
+        },
+        "write": {
+          "checked": 14982,
+          "kernel_yes": 1534,
+          "said_yes": 7537,
+          "correct": 8979,
+          "false_alarms": 6003,
+          "missed": 0
+        },
+        "run": {
+          "checked": 14982,
+          "kernel_yes": 1523,
+          "said_yes": 7483,
+          "correct": 9022,
+          "false_alarms": 5960,
+          "missed": 0
+        },
+        "delete": {
+          "checked": 0,
+          "kernel_yes": 1937,
+          "said_yes": 0,
+          "correct": 0,
+          "false_alarms": 0,
+          "missed": 0
+        },
+        "move": {
+          "checked": 0,
+          "kernel_yes": 367,
+          "said_yes": 0,
           "correct": 0,
           "false_alarms": 0,
           "missed": 0
@@ -162,6 +268,7 @@
         "read": {
           "checked": 30000,
           "kernel_yes": 2675,
+          "said_yes": 15019,
           "correct": 17656,
           "false_alarms": 12344,
           "missed": 0
@@ -169,6 +276,7 @@
         "write": {
           "checked": 30000,
           "kernel_yes": 2755,
+          "said_yes": 15019,
           "correct": 17736,
           "false_alarms": 12264,
           "missed": 0
@@ -176,6 +284,7 @@
         "run": {
           "checked": 30000,
           "kernel_yes": 2799,
+          "said_yes": 15077,
           "correct": 17722,
           "false_alarms": 12278,
           "missed": 0
@@ -183,6 +292,7 @@
         "delete": {
           "checked": 0,
           "kernel_yes": 1946,
+          "said_yes": 0,
           "correct": 0,
           "false_alarms": 0,
           "missed": 0
@@ -190,6 +300,7 @@
         "move": {
           "checked": 0,
           "kernel_yes": 252,
+          "said_yes": 0,
           "correct": 0,
           "false_alarms": 0,
           "missed": 0
@@ -199,6 +310,7 @@
         "read": {
           "checked": 30000,
           "kernel_yes": 1483,
+          "said_yes": 14984,
           "correct": 16499,
           "false_alarms": 13501,
           "missed": 0
@@ -206,6 +318,7 @@
         "write": {
           "checked": 30000,
           "kernel_yes": 1511,
+          "said_yes": 14919,
           "correct": 16592,
           "false_alarms": 13408,
           "missed": 0
@@ -213,6 +326,7 @@
         "run": {
           "checked": 30000,
           "kernel_yes": 1561,
+          "said_yes": 15184,
           "correct": 16377,
           "false_alarms": 13623,
           "missed": 0
@@ -220,6 +334,7 @@
         "delete": {
           "checked": 0,
           "kernel_yes": 833,
+          "said_yes": 0,
           "correct": 0,
           "false_alarms": 0,
           "missed": 0
@@ -227,6 +342,7 @@
         "move": {
           "checked": 0,
           "kernel_yes": 44,
+          "said_yes": 0,
           "correct": 0,
           "false_alarms": 0,
           "missed": 0
