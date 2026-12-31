@@ -4,9 +4,14 @@ import grp
 import os
 import pwd
 import re
+import shutil
 import subprocess
 
 MERGED = ("/usr/bin/", "/usr/sbin/", "/usr/lib/")
+
+
+def has_dpkg():
+    return shutil.which("dpkg") is not None
 
 
 def packaged(paths):

@@ -47,6 +47,10 @@ class Packaged(unittest.TestCase):
             with mock.patch.object(system.subprocess, "run", side_effect=error):
                 self.assertEqual(system.packaged(["/usr/bin/sudo"]), set())
 
+    def test_whether_dpkg_exists(self):
+        with mock.patch.object(system.shutil, "which", return_value=None):
+            self.assertFalse(system.has_dpkg())
+
     def test_nothing_asked_means_dpkg_is_not_started(self):
         with answer("") as run:
             self.assertEqual(system.packaged([]), set())
