@@ -1,8 +1,8 @@
-# Pathlight and Gridlock Lab: Implementation Plan (version 2)
+# Pathlight: Implementation Plan (version 2)
 
-**Goal:** A read-only Linux permission auditor checked against the kernel, a warehouse deadlock simulation, and two reports built from saved results.
+**Goal:** A read-only Linux permission auditor checked against the kernel, and a report built from saved results.
 
-**Architecture:** `pathlight/access.py` is pure logic on plain records, so it can be tested without touching a disk. The scanner turns a folder into those records, the rules turn records into findings, and the report prints them. `lab/` builds test folders and asks the kernel. `warehouse/` is separate and shares no code with Pathlight.
+**Architecture:** `pathlight/access.py` is pure logic on plain records, so it can be tested without touching a disk. The scanner turns a folder into those records, the rules turn records into findings, and the report prints them. `lab/` builds test folders and asks the kernel.
 
 **Tech stack:** Python 3.11+ standard library, `unittest`, `matplotlib` (graphs), `python-docx` (reports).
 
@@ -39,6 +39,8 @@ Ubuntu 26.04.1 on WSL2, ext4 home, Python 3.14.4, git 2.53, 12 CPU threads. `sud
 9. **Moving to another folder** is checked in A1 too, as an extra table: one random destination per file. A stranger can move a file into a sticky folder and then not be allowed to move it back, so the root parent process puts it back, not the child.
 
 10. **What one command can re-create.** `run_all.py` cannot repeat human work (A2 answer sheet, A3 labels), so it reuses the saved files. Timings differ on each run, so reports are always built from the same saved run. A1 asks for the `sudo` password.
+11. **Which SUID programs are normal (R4).** Three things must hold: the name is on a short list in `rules.py`, root owns the file, and a package installed it. A package alone is not enough, because someone may add SUID to a packaged program such as `bash`. The list was written before any A3 scan and is not changed to make A3 look better.
+12. **Website.** `site/index.html` is the landing page: a short story and no tools. The tools are on `site/demo.html`. All answers come from `site/make_data.py`, which asks Pathlight. A second landing page in a different style comes after everything else is finished; the first one is kept, and the team picks.
 
 ## Review focus
 
@@ -47,7 +49,6 @@ Ubuntu 26.04.1 on WSL2, ext4 home, Python 3.14.4, git 2.53, 12 CPU threads. `sud
 3. File names containing HTML such as `<script>`: escaped in the HTML report. (Task 9)
 4. Start folder is a link, is relative, contains `..`, or does not exist: resolved, or one clear error line. (Task 3)
 5. A folder that cannot be opened: counted as "not checked", exit code still normal. (Task 3)
-6. Page asked for a bad method, seed or robot count, or a path like `/../`: plain 400 or 404, server keeps running. (Task 14)
 
 ---
 
@@ -72,13 +73,13 @@ owner_of(entry: Entry) -> Identity;  member_of(entry: Entry) -> Identity;  STRAN
 Renaming inside one folder is the same answer as `can_delete`.
 `folders` runs from the top folder to the direct parent. `blocked_by` is the index of the first folder without `x`. `unsure` gives the reason if any ACL is on the path.
 
-- [ ] Tests for one class only: mode 604 refuses a group member and allows a stranger; mode 077 refuses the owner.
-- [ ] Tests for the path: 666 in a 700 folder is not readable; 600 in a 777 folder is not readable but `can_delete` is true; folder with `w` but no `x` gives `can_delete` false.
-- [ ] Tests for sticky 1777: a stranger may not delete; the file owner, folder owner and uid 0 may.
-- [ ] Tests for root: reads and writes mode 000, but runs a file only if some `x` bit is set.
-- [ ] Tests for run and move: 644 does not run; 711 runs for a stranger; a move needs `w` and `x` on both folders; a sticky destination does not block moving in.
-- [ ] Test for ACL: `unsure` names the reason.
-- [ ] Implement, run `python3 -m unittest -v`, commit.
+- [x] Tests for one class only: mode 604 refuses a group member and allows a stranger; mode 077 refuses the owner.
+- [x] Tests for the path: 666 in a 700 folder is not readable; 600 in a 777 folder is not readable but `can_delete` is true; folder with `w` but no `x` gives `can_delete` false.
+- [x] Tests for sticky 1777: a stranger may not delete; the file owner, folder owner and uid 0 may.
+- [x] Tests for root: reads and writes mode 000, but runs a file only if some `x` bit is set.
+- [x] Tests for run and move: 644 does not run; 711 runs for a stranger; a move needs `w` and `x` on both folders; a sticky destination does not block moving in.
+- [x] Test for ACL: `unsure` names the reason.
+- [x] Implement, run `python3 -m unittest -v`, commit.
 
 ### Task 2: Refuse Windows folders
 
@@ -86,8 +87,8 @@ Renaming inside one folder is the same answer as `can_delete`.
 
 **Produces:** `find_mount(path: str, mountinfo: str) -> Mount(point, fstype, options)`; `is_windows(mount: Mount) -> bool`
 
-- [ ] Tests use saved mountinfo text: `/mnt/c/x` (type `9p`, `aname=drvfs`) is Windows; `/home/a` on ext4 is not; the longest matching mount point wins; `/mnt/cat` does not match `/mnt/c`; `\040` in a mount point means a space.
-- [ ] Implement, test, commit.
+- [x] Tests use saved mountinfo text: `/mnt/c/x` (type `9p`, `aname=drvfs`) is Windows; `/home/a` on ext4 is not; the longest matching mount point wins; `/mnt/cat` does not match `/mnt/c`; `\040` in a mount point means a space.
+- [x] Implement, test, commit.
 
 ### Task 3: Safe scanner
 
@@ -101,10 +102,10 @@ Stats(files, folders, links, others, acl, unreadable, vanished, other_filesystem
 scan(start: str, stats: Stats, assume_reachable: bool = False) -> Iterator[Item]
 class ScanError(Exception)
 ```
-- [ ] Tests: links are reported but never followed; a link loop ends; names with spaces, newlines and invalid UTF-8 survive; a 000 folder adds 1 to `unreadable`; a file removed mid-scan adds 1 to `vanished`; an ACL file is counted.
-- [ ] Tests for the start folder: relative, `..` and link inputs are resolved with `os.path.realpath`; a missing folder or a Windows mount raises `ScanError` with a plain message.
-- [ ] Test: modes and owners of the whole tree are identical before and after a scan.
-- [ ] Implement with `os.scandir` and `lstat`, an explicit stack (deep folders must not hit the recursion limit), and `st_dev` to stay on one filesystem. Skip `/proc` and `/sys`. Commit.
+- [x] Tests: links are reported but never followed; a link loop ends; names with spaces, newlines and invalid UTF-8 survive; a 000 folder adds 1 to `unreadable`; a file removed mid-scan adds 1 to `vanished`; an ACL file is counted.
+- [x] Tests for the start folder: relative, `..` and link inputs are resolved with `os.path.realpath`; a missing folder or a Windows mount raises `ScanError` with a plain message.
+- [x] Test: modes and owners of the whole tree are identical before and after a scan.
+- [x] Implement with `os.scandir` and `lstat`, an explicit stack (deep folders must not hit the recursion limit), and `st_dev` to stay on one filesystem. Skip `/proc` and `/sys`. Commit.
 
 ## Phase 2: the kernel as judge
 
@@ -120,10 +121,10 @@ build(plan, folder) -> None                 # root only
 snapshot(folder) -> list[dict]              # lstat after building
 ask(folder, paths, who) -> dict[path, {"read","write","delete","run","move": bool}]
 ```
-- [ ] Tests that need no root: same seed gives same plan; no plan holds an SUID or SGID bit; `build` refuses a folder it did not create itself (marker file) and refuses to run outside the home folder.
-- [ ] `ask` forks a child: `chdir` to the tree, `setgroups([])` or the member's group, `setgid`, `setuid`, then confirm with `getresuid` and by failing to regain uid 0.
-- [ ] Actions: open `O_RDONLY`; open `O_WRONLY` with no create or truncate flag; rename and rename back. Run is `os.access(path, os.X_OK)` in the child, after its real user ID has changed; nothing is run. Move goes to one random folder, and the root parent puts it back. Only `EACCES` and `EPERM` mean "no". Any other error stops the run.
-- [ ] Clean-up removes only the marked folder, also after a failure. Commit.
+- [x] Tests that need no root: same seed gives same plan; no plan holds an SUID or SGID bit; `build` refuses a folder it did not create itself (marker file) and refuses to run outside the home folder.
+- [x] `ask` forks a child: `chdir` to the tree, `setgroups([])` or the member's group, `setgid`, `setuid`, then confirm with `getresuid` and by failing to regain uid 0.
+- [x] Actions: open `O_RDONLY`; open `O_WRONLY` with no create or truncate flag; rename and rename back. Run is `os.access(path, os.X_OK)` in the child, after its real user ID has changed; nothing is run. Move goes to one random folder, and the root parent puts it back. Only `EACCES` and `EPERM` mean "no". Any other error stops the run.
+- [x] Clean-up removes only the marked folder, also after a failure. Commit.
 
 ### Task 5: Experiment A1
 
@@ -132,9 +133,9 @@ ask(folder, paths, who) -> dict[path, {"read","write","delete","run","move": boo
 **Consumes:** `check_access`, Task 4
 **Produces:** `mode_only(target: Entry, who: Identity) -> dict`; `results/a1/raw.csv`, `results/a1/summary.json`
 
-- [ ] The baseline uses the right class at the file but ignores folders. It has no answer for delete or move, so those are shown separately, not mixed into one score.
-- [ ] Run 20 seeds, about 1,500 files, 3 identities. Report correct, false alarms and missed, per action and identity.
-- [ ] Prove the test can fail: `--break sticky`, `--break first-class`, `--break path` each switch off one rule in a copy of the predictor. Each must produce mismatches. Save to `results/a1/broken.json`.
+- [x] The baseline uses the right class at the file but ignores folders. It has no answer for delete or move, so those are shown separately, not mixed into one score.
+- [x] Run 20 seeds, about 1,500 files, 3 identities. Report correct, false alarms and missed, per action and identity.
+- [x] Prove the test can fail: `--break sticky`, `--break first-class`, `--break path` each switch off one rule in a copy of the predictor. Each must produce mismatches. Save to `results/a1/broken.json`.
 - [ ] Code review. **CHECKPOINT.**
 
 ## Phase 3: rules, fixes, reports, A2 to A5
@@ -161,11 +162,11 @@ ask(folder, paths, who) -> dict[path, {"read","write","delete","run","move": boo
 ### Task 9: Output and demo folder
 **Files:** `pathlight/report.py`, `pathlight/__main__.py`, `lab/demo_tree.py`, `tests/test_report.py`
 **Produces:** `python -m pathlight FOLDER [--as stranger|owner|member|NAME] [--uid N --gids N,N] [--assume-reachable] [--json F] [--csv F] [--html F]`
-- [ ] Unknown names, or `--uid` together with `--as`, give one clear error line.
-- [ ] Every output starts with what was scanned, for whom, and how much could not be checked.
-- [ ] HTML: one offline file with totals, checked and skipped, search, level filter, path proof, copy button for fixes, CSV and JSON download. Names are escaped in the page and inside the embedded data (`</script>` in a name must not end the script). CSV cells starting with `= + - @` are made safe.
-- [ ] `demo_tree.py` builds one fixed folder with at least one finding for R1, R2, R3, R5, R7 and an ACL file. It needs no root.
-- [ ] frontend-design for the look, then Playwright clicks every control. Commit.
+- [x] Unknown names, or `--uid` together with `--as`, give one clear error line.
+- [x] Every output starts with what was scanned, for whom, and how much could not be checked.
+- [x] HTML: one offline file with totals, checked and skipped, search, level filter, path proof, copy button for fixes, CSV and JSON download. Names are escaped in the page and inside the embedded data (`</script>` in a name must not end the script). CSV cells starting with `= + - @` are made safe.
+- [x] `demo_tree.py` builds one fixed folder with at least one finding for R1, R2, R3, R5, R7 and an ACL file. It needs no root.
+- [x] frontend-design for the look, then Playwright clicks every control. Commit.
 
 ### Task 10: A2, planted mistakes
 **Files:** `lab/plant.py`, `lab/PLANTING.md`, `experiments/a2.py`, `results/a2/`
@@ -181,11 +182,11 @@ ask(folder, paths, who) -> dict[path, {"read","write","delete","run","move": boo
 
 ## Phase 5: reports
 
-### Task 15: Two papers
+### Task 15: Paper
 **Files:** `reports/build.py`, `reports/check_numbers.py`, `submission/`
 - [ ] Layout copied from the sample: A4, Times New Roman 10 pt, title 24 pt, two columns, margins 0.75 in top, 1 in bottom, 0.625 in sides, 9 pt abstract, 8 pt tables and references.
 - [ ] Open and check every reference before citing. Drop any that cannot be confirmed.
-- [ ] Titles: "Linux File Permission Auditor: Path-Aware Checking Validated Against the Kernel" and "Warehouse Robots at a Standstill: Comparing Five Ways to Handle Deadlock".
+- [ ] Title: "Linux File Permission Auditor: Path-Aware Checking Validated Against the Kernel".
 - [ ] Names and emails as Vardan gives them. AI acknowledgment sentence approved first.
 - [ ] Numbers come from `results/` by code. `check_numbers.py` fails if one does not match. PDFs, 4-6 and 2-4 pages. **CHECKPOINT.**
 
