@@ -37,7 +37,7 @@ def owner_can(tree):
 
 
 def type_command(command, tree):
-    if not re.match(r"chmod [a-z]+[-+][rwxst]+ -- ", command) or tree not in command:
+    if not re.match(r"chmod [a-z]*[-+][rwxst]+ -- ", command) or tree not in command:
         raise LabError(f"This is not a fix we expected: {command}")
     subprocess.run(["bash", "-c", command], check=True)
 
