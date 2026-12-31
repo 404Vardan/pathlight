@@ -90,13 +90,10 @@ one laptop. The raw numbers are in [results](results), and the code that made th
 
 ```mermaid
 flowchart LR
-    A[Your folder] -->|names and modes only| B[scan]
-    B --> C[access<br>walks each path]
-    C --> D[rules<br>R1 to R8]
-    D --> E[explain<br>reason and fix]
-    E --> F[Terminal]
-    E --> G[HTML, CSV, JSON]
-    E --> H[App with the map]
+    A[Scan<br>names and modes] --> B[Check<br>the whole path]
+    B --> C[Apply<br>rules R1 to R8]
+    C --> D[Explain<br>and print a fix]
+    D --> E[Terminal,<br>file or app]
 ```
 
 | Folder | What is in it |
