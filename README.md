@@ -1,31 +1,35 @@
-# Operating Systems PBL, Team 12
+# Right of Way
 
-Woxsen University, second year B.Tech. Two pieces of work:
+Two operating-system questions that turn out to be the same one: **who may pass, and who is stuck?**
 
-- **PBL 12, Linux File Permission Auditor (PermGuard).** A read-only tool that works out who can
-  really read, change or delete a file. It checks every folder on the way to the file, not only the
-  file's own mode. We test its answers against the Linux kernel.
-- **Case Study 6, Warehouse robots at a standstill (Gridlock Lab).** A small simulation of robots
-  that block each other, used to compare ways of handling deadlock. Not started yet.
+**PermGuard** looks at files. Most checks read one file's permissions and stop there. Linux checks
+every folder on the way, so PermGuard does too. It tells you who can really read, change or delete
+a file. It only reads, and its answers are tested against the Linux kernel.
 
-## What works today
+**Gridlock Lab** looks at robots. On a warehouse floor each robot holds its square until the next
+one is free. Sometimes four of them wait for each other and nothing ever moves again. That is a
+deadlock, and the lab compares five ways of dealing with it.
 
-| Part | State |
-|---|---|
-| Access rules, scanner | done |
-| Experiment A1: our answers against the kernel | done, results in `results/a1/` |
-| Risk rules, fixes, reports | in progress |
-| Warehouse simulation and page | to do |
+| | PermGuard | Gridlock Lab |
+|---|---|---|
+| Asks | Can this person get to this file? | Can this robot get to its goal? |
+| Blocked by | A closed folder on the way | A robot on the next square |
+| Idea behind it | Access control | Deadlock |
+| Report | Linux File Permission Auditor | Warehouse Robots at a Standstill |
 
-## Run the tests
+## Run it
 
-Needs Linux (or WSL2) and Python 3.11 or newer. Keep the folder in your Linux home, not under
-`/mnt/c`: Windows drives do not hold real Linux permissions.
+You need Linux or WSL2 and Python 3.11 or newer. Keep the folder in your Linux home, not under
+`/mnt/c`, because Windows drives do not hold real Linux permissions.
 
 ```
 python3 -m unittest
 ```
 
-Three tests need root, because they switch to other user numbers. Without root they are skipped.
+Three tests need root and are skipped without it.
 
-The full plan is in `docs/plan.md`.
+## Made by
+
+G.J.Chandrasekhar Reddy, G.Abhinav, Vardan Desai and Sufiyan Naveed
+
+The plan is in `docs/plan.md` and the measured results are in `results/`.
