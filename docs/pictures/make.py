@@ -124,7 +124,28 @@ def chain():
          "then changes a backup job and becomes root.", body, css)
 
 
-# --- 3. the results ---
+# --- 3. what happens to one file ---
+
+def steps():
+    y, stops = 190, (("Scan", "names", "and modes"), ("Walk", "the whole", "path"), ("Judge", "by eight", "rules"),
+                     ("Explain", "the reason", "and a fix"), ("Show", "terminal,", "page or app"))
+    body = text(40, 70, "What happens to every file", 44)
+    body += f'<path d="M40 {y}H920" stroke="{INK}" stroke-width="4"/>'
+    css = ".sheet,.stop{animation:sheet 11s ease-in-out infinite}.sheet{transform:translateX(736px)}"
+    moves = []
+    for i, (name, *more) in enumerate(stops):
+        x, at = 40 + 184 * i, 3 + 18 * i
+        body += f'<path class="stop s{i}" d="M{x} {y}h150" stroke="{TAKE}" stroke-width="12"/>'
+        body += text(x, y + 52, name, 36) + "".join(text(x, y + 88 + 32 * n, line, 27) for n, line in enumerate(more))
+        moves.append((f"{at}%,{at + 11}%" if i < 4 else f"{at}%,97%", f"translateX({184 * i}px)"))
+        css += f".s{i}{{animation-name:s{i}}}" + frames(f"s{i}", "opacity", (f"0%,{max(at - 2, 1)}%", 0), (f"{at + 1}%,97%", 1), ("100%", 0))
+    css += frames("sheet", "transform", ("0%", "translateX(0)"), *moves, ("100%", "translateX(0)"))
+    body += f'<g class="sheet"><g transform="translate(115 {y - 8}) scale(.8)">{paper(0, 0)}</g></g>'
+    save("steps.svg", 960, 340, READ, "Pathlight scans names and modes, walks the whole path, judges by eight rules, "
+         "explains the reason and a fix, and shows it in the terminal, a page or the app.", body, css)
+
+
+# --- 4. the results ---
 
 def results():
     a1 = json.loads((ROOT / "results/a1/summary.json").read_text())["totals"]["permguard"]
@@ -160,4 +181,5 @@ def results():
 if __name__ == "__main__":
     walk()
     chain()
+    steps()
     results()

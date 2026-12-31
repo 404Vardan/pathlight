@@ -88,13 +88,7 @@ one laptop. The raw numbers are in [results](results), and the code that made th
 
 ## How it works
 
-```mermaid
-flowchart LR
-    A[Scan<br>names and modes] --> B[Check<br>the whole path]
-    B --> C[Apply<br>rules R1 to R8]
-    C --> D[Explain<br>and print a fix]
-    D --> E[Terminal,<br>file or app]
-```
+![Pathlight scans names and modes, walks the whole path, judges by eight rules, explains the reason and a fix, and shows it in the terminal, a page or the app.](docs/pictures/steps.svg)
 
 | Folder | What is in it |
 |---|---|
