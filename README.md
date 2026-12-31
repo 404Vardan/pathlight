@@ -1,66 +1,122 @@
 # Pathlight
 
-**Who can really open this file?** [See the website](https://404vardan.github.io/pathlight/) or [try the app on an invented computer](https://404vardan.github.io/pathlight/app.html).
+**Who can really open this file?** Pathlight walks the whole path to every file, as Linux does, and tells you
+who can read, change, delete or run it. It only looks. It never changes anything.
 
-![The Pathlight app: a map of every file, lit by what one person can reach](site/app.webp)
+![Two walks along a path. An open file is hidden by a closed folder. A locked file can still be deleted, because its folder is open to everyone.](docs/pictures/walk.svg)
 
-Most permission checks read one file's mode and stop there. Linux does not. It checks every folder on
-the way first, so a file that says yes to everyone may be out of reach, and a locked file may still be
-deleted by anyone.
+A file's own mode is only the last door. `ls -l` shows you that door and nothing before it, so it can be wrong
+both ways: an open file may be out of reach, and a locked file may be gone tomorrow.
 
-Pathlight walks the whole path, as Linux does. It tells you who can read, change, delete or run each
-file, explains why in one sentence, and prints a careful fix. It only looks: it never changes a
-permission, opens a file or runs anything.
+[Visit the website](https://404vardan.github.io/pathlight/)
 
-## Try it
+## What it does
 
-You need Linux or WSL2, and Python 3.11 or newer. There is nothing to install. Keep the folder in your
-Linux home, not under `/mnt/c`, because Windows drives do not hold real Linux permissions.
+- **Answers for a person.** Pick a stranger, a group member or a real user, and see what each of them can reach.
+- **Explains every finding** in one plain sentence, with the folder or file that causes it.
+- **Shows break-ins.** It links open files into the steps that turn one account into another.
+- **Lets you try a fix first.** The map shows who would lose access before you run a command.
+- **Prints the fix, and leaves it to you.** Pathlight never runs it.
+- **Stays on your computer.** There is nothing to install and nothing is uploaded.
 
-```
+## Start
+
+You need Linux or WSL2, and Python 3.11 or newer.
+
+```bash
+git clone https://github.com/404Vardan/pathlight.git
+cd pathlight
 python3 -m pathlight.app ~
 ```
 
-This prints an address. Open it in your browser to explore your home folder. In the app you can:
+The last line prints an address. Open it in your browser to see your home folder on a map. Only this computer
+can open it, and only with the key in that address.
 
-- see the computer as any person on it, on a map of every file
-- ask "who can change backup" in plain words
-- see break-ins: how one account could take over another, step by step
-- try a fix on the map, see who loses access, and copy the commands
+On WSL, clone into your Linux home. Drives under `/mnt/c` do not hold real Linux permissions.
 
-The app only answers this computer, and only with the key in that address. Nothing is uploaded.
+### In the terminal
 
-For a report in the terminal, or a page to keep:
+| You want | Run |
+|---|---|
+| A report on a folder | `python3 -m pathlight ~` |
+| The same for a real user | `python3 -m pathlight /srv --as asha` |
+| One page that works offline | `python3 -m pathlight ~ --html report.html` |
+| A table of findings | `python3 -m pathlight ~ --csv findings.csv` |
+| Everything, for another program | `python3 -m pathlight ~ --json result.json` |
+| To ignore the folders above | `python3 -m pathlight ~ --assume-reachable` |
 
-```
-python3 -m pathlight ~ --html report.html
-```
+## How one open file becomes root
 
-Use `--as NAME` to check for a real user instead of a stranger. `python3 -m lab.demo_tree` makes a small
-folder with known problems to practise on.
+![A stranger replaces asha's .bashrc and becomes asha, then changes a backup job and becomes root.](docs/pictures/chain.svg)
 
-To see the website, with the app on an invented computer:
+Asha's home folder is open, so a stranger can swap her `.bashrc`. It runs the next time she opens a shell, and
+the stranger now acts as Asha. She may edit a backup job that root runs each night, so the next step is root.
+Close her home folder and the whole way is gone.
 
-```
-python3 -m http.server 8000 --bind 127.0.0.1 --directory site
-```
+Pathlight looks for these steps in shell start-up files, private SSH keys, scheduled jobs, system services and
+the account files in `/etc`.
 
-Then open http://localhost:8000.
+## What it looks for
+
+| Rule | Finding |
+|---|---|
+| R1 | A file that others can change |
+| R2 | A folder that others can write to, with no sticky bit |
+| R3 | A file that others can delete or replace |
+| R4 | A program that runs with its owner's or group's rights, and is not known to need them |
+| R5 | A private-looking file that others can read |
+| R6 | A file whose owner or group no longer exists |
+| R7 | SSH files that are wider open than SSH accepts |
+| R8 | Any of R1, R2, R3 or R5, hidden for now by a closed folder |
+
+R8 is always marked low. It is safe today, and it stops being safe when somebody opens that folder.
 
 ## Is it right?
 
-We let the Linux kernel decide. Pathlight predicted what three people can do with 30,000 files in
-random folders, and then a small program became each person and tried it. All 450,000 answers matched.
-When we switched off one rule at a time, the same test caught every break. The results are in
-`results/a1/`. Random folders test the rules well, but they do not show how often a mistake happens on
-a real computer.
+![All 450,000 answers matched the Linux kernel. Of 40 planted mistakes, Pathlight found 34 with 3 false alarms, and find commands found 28 with 14.](docs/pictures/results.svg)
 
+| Test | Result |
+|---|---|
+| Against the kernel: a small program became three different people and tried 30,000 random files | All 450,000 answers matched |
+| 40 planted mistakes among 40 files that only look wrong | 34 found, 3 false alarms |
+| A real home folder with 210,922 files | `find` raised 867 alerts. Pathlight raised none, because the folder is closed, and listed 1,847 hidden risks as low |
+| Running the printed fixes on a test folder | All 39 alerts gone, and the owner lost nothing |
+| Speed on 100,000 files | About 7 seconds |
+
+We planted the 40 mistakes ourselves and knew the rules, so that test is not independent. The real home folder is
+one laptop. The raw numbers are in [results](results), and the code that made them is in [experiments](experiments).
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[Your folder] -->|names and modes only| B[scan]
+    B --> C[access<br>walks each path]
+    C --> D[rules<br>R1 to R8]
+    D --> E[explain<br>reason and fix]
+    E --> F[Terminal]
+    E --> G[HTML, CSV, JSON]
+    E --> H[App with the map]
 ```
+
+| Folder | What is in it |
+|---|---|
+| [pathlight](pathlight) | The tool: scanner, access check, rules, explanations and the app's server |
+| [site](site) | The website and the app's pages |
+| [lab](lab) | Builds test folders and asks the kernel for the true answer |
+| [experiments](experiments) | One script for each test above |
+| [results](results) | What those scripts measured |
+| [tests](tests) | The automatic tests |
+
+To run the tests:
+
+```bash
 python3 -m unittest
+node --test tests/engine.test.mjs
 ```
 
-Three tests need root and are skipped without it. The app works out access again in the browser, so that
-you can try a fix. `node --test tests/engine.test.mjs` checks that it always agrees with the Python code.
+The first line skips three tests that need root. The second needs Node, and checks that the app in the browser
+gives the same answers as the Python code.
 
 ## What it cannot tell you
 
