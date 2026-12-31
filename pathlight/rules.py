@@ -51,8 +51,9 @@ class Finding:
     hides: str = ""         # for R8: the rule that would fire without the shield
     certainty: str = "confirmed"
     reason: str = ""
-    sentence: str = ""      # the last three are filled in by explain.py
+    sentence: str = ""      # the last four are filled in by explain.py
     fix: str = ""
+    other_fix: str = ""     # for folders that are shared on purpose
     warning: str = ""
 
 
