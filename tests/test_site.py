@@ -1,4 +1,5 @@
-"""Tests for the website's data: it must say exactly what the tool says."""
+"""The website may only show what the tool and the saved results say."""
+import glob
 import importlib.util
 import json
 import os
@@ -7,45 +8,41 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.join(ROOT, "site")
 
-# Loaded by path, because Python already has a module called "site".
-spec = importlib.util.spec_from_file_location("make_data", os.path.join(SITE, "make_data.py"))
-make_data = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(make_data)
+
+def load(name):
+    """Loaded by path, because Python already has a module called "site"."""
+    spec = importlib.util.spec_from_file_location(name, os.path.join(SITE, name + ".py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
-def read(name):
-    with open(os.path.join(SITE, name), encoding="utf-8") as f:
+def read(path):
+    with open(os.path.join(ROOT, path), encoding="utf-8") as f:
         return f.read()
 
 
-class Situations(unittest.TestCase):
-    def test_a_private_folder_beats_an_open_file(self):
-        seen = make_data.judge("stranger", 0o755, 0o700, 0o666)
-        self.assertEqual((seen["stop"], seen["can"], seen["alone"]), (1, [False] * 3, [True, True]))
-
-    def test_an_open_folder_gives_up_a_private_file(self):
-        self.assertEqual(make_data.judge("stranger", 0o755, 0o777, 0o600)["can"], [False, False, True])
-
-    def test_the_sticky_bit_protects_it(self):
-        seen = make_data.judge("stranger", 0o755, 0o1777, 0o600)
-        self.assertEqual(seen["can"], [False] * 3)
-        self.assertIn("sticky", " ".join(seen["why"]))
-
-    def test_604_is_worse_for_the_group_than_for_strangers(self):
-        self.assertFalse(make_data.judge("member", 0o755, 0o755, 0o604)["can"][0])
-        self.assertTrue(make_data.judge("stranger", 0o755, 0o755, 0o604)["can"][0])
+def exported(path):
+    return json.loads(read(path).split("export default ", 1)[1].rstrip().rstrip(";"))
 
 
-class SavedFile(unittest.TestCase):
-    def test_data_js_is_up_to_date(self):
-        body = read("data.js").split("export default ", 1)[1].rstrip().rstrip(";")
-        data = json.loads(body)
-        self.assertEqual(data["situations"], make_data.every_situation())
-        self.assertEqual(data["measured"], make_data.measured())
+class Site(unittest.TestCase):
+    def test_the_measured_numbers_are_the_saved_results(self):
+        self.assertEqual(exported("site/data.js"), {"measured": load("make_data").measured()})
 
-    def test_the_page_loads_nothing_from_other_sites(self):
-        for name in ("index.html", "demo.html", "style.css", "main.js", "demo.js", "util.js", "world.js"):
-            self.assertNotRegex(read(name), r"""(src|import|from|url)\s*[=(]?\s*["'(]?https?:""", name)
+    def test_the_sample_is_what_the_rules_say_today(self):
+        make_sample = load("make_sample")
+        snapshot = make_sample.sample()
+        findings = [snapshot.findings(n) for n in range(len(snapshot.people))]
+        self.assertEqual(exported("site/sample_findings.js"), findings)
+        self.assertEqual(exported("site/sample.js")["nodes"], snapshot.rows)
+        self.assertEqual(exported("site/sample.js")["warnings"], make_sample.warnings(snapshot, findings[0]))
+        self.assertEqual(read("tests/engine_cases.json"), make_sample.test_cases())
+
+    def test_no_page_loads_anything_from_another_site(self):
+        for path in glob.glob(os.path.join(SITE, "*.*")):
+            if path.endswith((".html", ".css", ".js")):
+                self.assertNotRegex(read(path), r"""(src|import|from|url)\s*[=(]?\s*["'(]?https?:""", path)
 
 
 if __name__ == "__main__":
