@@ -2,15 +2,15 @@
 
 Two operating-system questions that turn out to be the same one: **who may pass, and who is stuck?**
 
-**PermGuard** looks at files. Most checks read one file's permissions and stop there. Linux checks
-every folder on the way, so PermGuard does too. It tells you who can really read, change or delete
+**Pathlight** looks at files. Most checks read one file's permissions and stop there. Linux checks
+every folder on the way, so Pathlight does too. It tells you who can really read, change or delete
 a file. It only reads, and its answers are tested against the Linux kernel.
 
 **Gridlock Lab** looks at robots. On a warehouse floor each robot holds its square until the next
 one is free. Sometimes four of them wait for each other and nothing ever moves again. That is a
 deadlock, and the lab compares five ways of dealing with it.
 
-| | PermGuard | Gridlock Lab |
+| | Pathlight | Gridlock Lab |
 |---|---|---|
 | Asks | Can this person get to this file? | Can this robot get to its goal? |
 | Blocked by | A closed folder on the way | A robot on the next square |

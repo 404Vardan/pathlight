@@ -1,10 +1,8 @@
-# PermGuard and Gridlock Lab: Implementation Plan (version 2)
-
-> **For agentic workers:** REQUIRED SUB-SKILL: superpowers:executing-plans, inline. Steps use checkbox (`- [ ]`) syntax. Every code step is test first: write the test, see it fail, write the code, see it pass, commit.
+# Pathlight and Gridlock Lab: Implementation Plan (version 2)
 
 **Goal:** A read-only Linux permission auditor checked against the kernel, a warehouse deadlock simulation, and two reports built from saved results.
 
-**Architecture:** `permguard/access.py` is pure logic on plain records, so it can be tested without touching a disk. The scanner turns a folder into those records, the rules turn records into findings, and the report prints them. `lab/` builds test folders and asks the kernel. `warehouse/` is separate and shares no code with PermGuard.
+**Architecture:** `pathlight/access.py` is pure logic on plain records, so it can be tested without touching a disk. The scanner turns a folder into those records, the rules turn records into findings, and the report prints them. `lab/` builds test folders and asks the kernel. `warehouse/` is separate and shares no code with Pathlight.
 
 **Tech stack:** Python 3.11+ standard library, `unittest`, `matplotlib` (graphs), `python-docx` (reports).
 
@@ -16,8 +14,8 @@
 - Split a file only past about 300 lines. No one-function files.
 - `confirmed` and `not fully checked` results are never added into one count.
 - Demo scenarios are labelled "demo" and never appear in `results/`.
-- PermGuard only reads: no chmod, no opening of file contents, nothing it finds is ever run.
-- PermGuard runs as a normal user. Only `lab/` may use `sudo`, only inside its own temporary folder. Every `sudo` command is shown and explained first. A person types the password.
+- Pathlight only reads: no chmod, no opening of file contents, nothing it finds is ever run.
+- Pathlight runs as a normal user. Only `lab/` may use `sudo`, only inside its own temporary folder. Every `sudo` command is shown and explained first. A person types the password.
 - Everything lives in the Linux home, never under `/mnt/c`.
 - Test files are empty or harmless. No root-owned SUID file. No real secrets.
 - Every reported number comes from `results/`. The rough numbers in design section 10 never appear in code, comments, README or reports.
@@ -29,7 +27,7 @@ Ubuntu 26.04.1 on WSL2, ext4 home, Python 3.14.4, git 2.53, 12 CPU threads. `sud
 
 ## Decisions the design left open
 
-**PermGuard**
+**Pathlight**
 1. **Home is `750`, so strangers cannot enter it.** The design's example (`~/demo`, "home ok", HIGH) would correctly be R8, Low, here. We do not change the home folder. `--assume-reachable` starts the path check at the scanned folder, and the report says so at the top. Default stays the full path from `/`. A2 and the demo use the flag. A3 does not.
 2. **A1 without opening up the home folder.** The child process enters the test folder while still root, drops identity, then uses relative paths. The kernel and the predictor both judge only the folders inside the test tree.
 3. **A1 is split so the predictor cannot see the answers:** build and snapshot (root), predict (normal user, snapshot only), ask the kernel (root), compare (normal user).
@@ -65,7 +63,7 @@ Ubuntu 26.04.1 on WSL2, ext4 home, Python 3.14.4, git 2.53, 12 CPU threads. `sud
 
 ### Task 1: Who may do what
 
-**Files:** `permguard/__init__.py`, `permguard/access.py`, `tests/test_access.py`
+**Files:** `pathlight/__init__.py`, `pathlight/access.py`, `tests/test_access.py`
 
 **Produces:**
 ```python
@@ -92,7 +90,7 @@ Renaming inside one folder is the same answer as `can_delete`.
 
 ### Task 2: Refuse Windows folders
 
-**Files:** `permguard/mounts.py`, `tests/test_mounts.py`
+**Files:** `pathlight/mounts.py`, `tests/test_mounts.py`
 
 **Produces:** `find_mount(path: str, mountinfo: str) -> Mount(point, fstype, options)`; `is_windows(mount: Mount) -> bool`
 
@@ -101,7 +99,7 @@ Renaming inside one folder is the same answer as `can_delete`.
 
 ### Task 3: Safe scanner
 
-**Files:** `permguard/scan.py`, `tests/test_scan.py`
+**Files:** `pathlight/scan.py`, `tests/test_scan.py`
 
 **Consumes:** `Entry`, `find_mount`, `is_windows`
 **Produces:**
@@ -145,17 +143,17 @@ ask(folder, paths, who) -> dict[path, {"read","write","delete","run","move": boo
 - [ ] The baseline uses the right class at the file but ignores folders. It has no answer for delete or move, so those are shown separately, not mixed into one score.
 - [ ] Run 20 seeds, about 1,500 files, 3 identities. Report correct, false alarms and missed, per action and identity.
 - [ ] Prove the test can fail: `--break sticky`, `--break first-class`, `--break path` each switch off one rule in a copy of the predictor. Each must produce mismatches. Save to `results/a1/broken.json`.
-- [ ] Code review (superpowers:requesting-code-review). **CHECKPOINT.**
+- [ ] Code review. **CHECKPOINT.**
 
 ## Phase 3: rules, fixes, reports, A2 to A5
 
 ### Task 6: Known-good list
-**Files:** `permguard/system.py`, `tests/test_system.py`
+**Files:** `pathlight/system.py`, `tests/test_system.py`
 **Produces:** `packaged(paths: list[str]) -> set[str]` (`dpkg -S`, asks for both `/bin` and `/usr/bin` spellings; empty set if there is no dpkg); `group_size(gid) -> int`; `owner_exists(uid) -> bool`; `group_exists(gid) -> bool`; `path_folders() -> set[str]`
 - [ ] Tests with a fake `dpkg` answer and with dpkg missing. Commit.
 
 ### Task 7: Rules R1 to R8
-**Files:** `permguard/rules.py`, `tests/test_rules.py`
+**Files:** `pathlight/rules.py`, `tests/test_rules.py`
 **Consumes:** `Item`, `check_access`, Task 6
 **Produces:** `Finding(rule, level, path, who, actions, proof, sentence, fix, warning, certainty, reason)`; `check(item, who, system) -> list[Finding]`
 - [ ] For each rule, one test that must fire and one look-alike that must not. Look-alikes: `/tmp` 1777, `/dev/null`, a 777 link, a socket, packaged `sudo`, `.ssh` at 755, a `.pub` key at 644.
@@ -164,13 +162,13 @@ ask(folder, paths, who) -> dict[path, {"read","write","delete","run","move": boo
 - [ ] An ACL on the path gives certainty `not fully checked` with the reason "has ACL, not fully evaluated". Totals keep the two kinds apart. Commit.
 
 ### Task 8: Sentences and fixes
-**Files:** `permguard/explain.py`, `tests/test_explain.py`
+**Files:** `pathlight/explain.py`, `tests/test_explain.py`
 **Produces:** `explain(finding, item) -> Finding` with `sentence`, `fix`, `warning` filled in; `show(path) -> str` escapes control characters
 - [ ] Tests: `chmod o-w` and never a whole mode; `shlex.quote` on a name with spaces, a quote, `$(x)` and a leading `-`; no `-R` anywhere; each fix states what may stop working. Commit.
 
 ### Task 9: Output and demo folder
-**Files:** `permguard/report.py`, `permguard/__main__.py`, `lab/demo_tree.py`, `tests/test_report.py`
-**Produces:** `python -m permguard FOLDER [--as stranger|owner|member|NAME] [--uid N --gids N,N] [--assume-reachable] [--json F] [--csv F] [--html F]`
+**Files:** `pathlight/report.py`, `pathlight/__main__.py`, `lab/demo_tree.py`, `tests/test_report.py`
+**Produces:** `python -m pathlight FOLDER [--as stranger|owner|member|NAME] [--uid N --gids N,N] [--assume-reachable] [--json F] [--csv F] [--html F]`
 - [ ] Unknown names, or `--uid` together with `--as`, give one clear error line.
 - [ ] Every output starts with what was scanned, for whom, and how much could not be checked.
 - [ ] HTML: one offline file with totals, checked and skipped, search, level filter, path proof, copy button for fixes, CSV and JSON download. Names are escaped in the page and inside the embedded data (`</script>` in a name must not end the script). CSV cells starting with `= + - @` are made safe.
@@ -179,7 +177,7 @@ ask(folder, paths, who) -> dict[path, {"read","write","delete","run","move": boo
 
 ### Task 10: A2, planted mistakes
 **Files:** `lab/plant.py`, `lab/PLANTING.md`, `experiments/a2.py`, `results/a2/`
-- [ ] **A teammate who did not write the rules** plants about 40 mistakes and 40 look-alikes and keeps the answer sheet out of the repository until PermGuard's output is saved.
+- [ ] **A teammate who did not write the rules** plants about 40 mistakes and 40 look-alikes and keeps the answer sheet out of the repository until Pathlight's output is saved.
 - [ ] Compare with a fair set of `find` commands written down in the script. Report precision, recall and a list of misses. Rules are not changed after seeing the sheet; if one is a real bug, both results are reported.
 
 ### Task 11: A3, A4, A5

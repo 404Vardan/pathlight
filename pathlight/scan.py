@@ -8,8 +8,8 @@ import os
 import stat
 from dataclasses import dataclass
 
-from permguard.access import Entry
-from permguard.mounts import find_mount, is_windows
+from pathlight.access import Entry
+from pathlight.mounts import find_mount, is_windows
 
 ACL = "system.posix_acl_access"
 

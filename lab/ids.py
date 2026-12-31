@@ -2,7 +2,7 @@
 import grp
 import pwd
 
-from permguard.access import Identity
+from pathlight.access import Identity
 
 
 class LabError(Exception):

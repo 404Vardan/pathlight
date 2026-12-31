@@ -1,5 +1,5 @@
 """The usual way: look at one file's own mode, as `find -perm` does."""
-from permguard.access import R, W, X, allows
+from pathlight.access import R, W, X, allows
 
 
 def mode_only(target, who):

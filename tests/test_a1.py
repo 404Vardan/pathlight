@@ -8,7 +8,7 @@ from unittest import mock
 from experiments import a1
 from experiments.baseline import mode_only
 from lab.ids import GROUPS, IDS, OWNERS, LabError
-from permguard.access import Entry
+from pathlight.access import Entry
 
 IS_ROOT = os.geteuid() == 0
 OWNER, TEAM = OWNERS[0], GROUPS[0]
@@ -41,16 +41,16 @@ class ModeOnly(unittest.TestCase):
 
 
 class Predict(unittest.TestCase):
-    def test_permguard_uses_the_path_and_mode_only_does_not(self):
+    def test_pathlight_uses_the_path_and_mode_only_does_not(self):
         said = a1.predict(QUESTION)
-        self.assertFalse(said["permguard"]["stranger"]["private/b"]["read"])
+        self.assertFalse(said["pathlight"]["stranger"]["private/b"]["read"])
         self.assertTrue(said["mode_only"]["stranger"]["private/b"]["read"])
 
     def test_all_five_answers_for_a_known_file(self):
         self.assertEqual(
-            a1.predict(QUESTION)["permguard"]["stranger"]["open/a"],
+            a1.predict(QUESTION)["pathlight"]["stranger"]["open/a"],
             {"read": True, "write": False, "run": False, "delete": True, "move": False})
-        self.assertTrue(a1.predict(QUESTION)["permguard"]["owner"]["private/b"]["move"])
+        self.assertTrue(a1.predict(QUESTION)["pathlight"]["owner"]["private/b"]["move"])
 
     def test_refuses_to_predict_once_the_kernel_has_answered(self):
         with tempfile.TemporaryDirectory(prefix="tmp-test-", dir=a1.PROJECT) as work:

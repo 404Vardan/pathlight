@@ -1,4 +1,4 @@
-"""Experiment A1: does PermGuard agree with the Linux kernel?
+"""Experiment A1: does Pathlight agree with the Linux kernel?
 
     sudo python3 -B -m experiments.a1 run       build folders, predict, ask the kernel
     python3 -m experiments.a1 compare           count right and wrong answers
@@ -25,14 +25,14 @@ from experiments.baseline import mode_only
 from lab.ask_kernel import ask, have_root
 from lab.ids import IDS, LabError, check_all_unused
 from lab.make_tree import build, home, lab_folder, random_plan, snapshot, stop_cleanly
-from permguard.access import Entry, can_move, check_access
+from pathlight.access import Entry, can_move, check_access
 
 PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RESULTS = os.path.join(PROJECT, "results", "a1")
 WORK = os.path.join(RESULTS, "work")
 SEEDS, FILES = 20, 1500
 ACTIONS = ("read", "write", "run", "delete", "move")
-METHODS = ("permguard", "mode_only")
+METHODS = ("pathlight", "mode_only")
 
 
 # ---- small file helpers
@@ -98,7 +98,7 @@ def predict(question):
         to_folders = folders_down_to(entries, move_to)
         for name, who in IDS.items():
             answer = check_access(folders, target, who)
-            said["permguard"][name][path] = {
+            said["pathlight"][name][path] = {
                 "read": answer.can_read, "write": answer.can_write, "run": answer.can_run,
                 "delete": answer.can_delete, "move": can_move(folders, target, to_folders, who)}
             said["mode_only"][name][path] = mode_only(target, who)
@@ -159,7 +159,7 @@ def run_seed(seed, files, work):
 
 
 def predict_as_normal_user(work, seed):
-    # PermGuard never runs as root, not even here.
+    # Pathlight never runs as root, not even here.
     subprocess.run(
         [sys.executable, "-B", "-m", "experiments.a1", "predict", "--work", work, "--seed", str(seed)],
         cwd=PROJECT, check=True, **normal_user())

@@ -1,7 +1,7 @@
 """Tests for the permission rules. No disk is touched: every entry is made by hand."""
 import unittest
 
-from permguard.access import (
+from pathlight.access import (
     R, STRANGER, W, X, Entry, Identity, allows, can_move, check_access,
     may_remove, member_of, owner_of,
 )

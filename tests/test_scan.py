@@ -8,9 +8,9 @@ import tempfile
 import unittest
 from unittest import mock
 
-from permguard import scan as scan_module
-from permguard.access import STRANGER, check_access
-from permguard.scan import ScanError, Stats, scan
+from pathlight import scan as scan_module
+from pathlight.access import STRANGER, check_access
+from pathlight.scan import ScanError, Stats, scan
 
 PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 

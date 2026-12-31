@@ -1,6 +1,6 @@
 """Ask Linux what a person may really do, by becoming them and trying.
 
-This file knows nothing about PermGuard's answers and uses none of its rules.
+This file knows nothing about Pathlight's answers and uses none of its rules.
 It needs root for one reason only: to switch to another user in a child process.
 """
 import errno

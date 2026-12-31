@@ -24,10 +24,10 @@ QUESTION = {
 class BrokenRules(unittest.TestCase):
     def answers(self, rule):
         with a1_broken.broken(rule):
-            return a1.predict(QUESTION)["permguard"]
+            return a1.predict(QUESTION)["pathlight"]
 
     def test_each_break_gives_the_wrong_answer_it_should(self):
-        good = a1.predict(QUESTION)["permguard"]
+        good = a1.predict(QUESTION)["pathlight"]
         self.assertFalse(good["stranger"]["sticky/a"]["delete"])
         self.assertTrue(self.answers("sticky")["stranger"]["sticky/a"]["delete"])
         self.assertFalse(good["member"]["sticky/a"]["read"])
@@ -36,7 +36,7 @@ class BrokenRules(unittest.TestCase):
         self.assertTrue(self.answers("path")["stranger"]["private/b"]["read"])
 
     def test_some_breaks_are_too_strict_so_real_access_is_missed(self):
-        good = a1.predict(QUESTION)["permguard"]
+        good = a1.predict(QUESTION)["pathlight"]
         self.assertTrue(good["owner"]["sticky/a"]["read"])
         self.assertFalse(self.answers("group before owner")["owner"]["sticky/a"]["read"])
         self.assertTrue(good["owner"]["sticky/c"]["delete"])

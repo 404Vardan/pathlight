@@ -14,7 +14,7 @@ from unittest import mock
 from experiments import a1
 from lab.ids import IDS
 from lab.make_tree import random_plan
-from permguard import access
+from pathlight import access
 
 
 def any_class(entry, who, bit):
@@ -63,7 +63,7 @@ BREAKS = {
 
 
 def broken(rule):
-    """While this is active, PermGuard uses the wrong version of one rule."""
+    """While this is active, Pathlight uses the wrong version of one rule."""
     name, wrong = BREAKS[rule]
     return mock.patch.object(access, name, wrong)
 
@@ -93,7 +93,7 @@ def count_wrong(kernel):
     """False alarms and missed answers for every action, over all seeds and people."""
     totals = {action: {} for action in a1.ACTIONS}
     for seed, people in kernel.items():
-        said = a1.predict(question_for(seed, len(people["stranger"])))["permguard"]
+        said = a1.predict(question_for(seed, len(people["stranger"])))["pathlight"]
         for name in IDS:
             for action in a1.ACTIONS:
                 a1.add(totals[action], a1.tally(people[name], said[name], action))

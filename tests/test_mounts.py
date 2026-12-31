@@ -1,7 +1,7 @@
 """Tests for spotting Windows drives. The text is copied from a real WSL2 machine."""
 import unittest
 
-from permguard.mounts import find_mount, is_windows
+from pathlight.mounts import find_mount, is_windows
 
 MOUNTINFO = r"""85 69 8:48 / / rw,relatime - ext4 /dev/sdd rw,discard,errors=remount-ro,data=ordered
 82 85 0:36 / /usr/lib/wsl/drivers ro,nosuid,nodev,noatime - 9p drivers ro,aname=drivers;fmask=222;dmask=222,cache=0x5
