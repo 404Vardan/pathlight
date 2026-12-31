@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pathlight app</title>
+<meta name="description" content="Explore who can reach every file on a Linux computer, and try a fix before you run it.">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="10" height="10" rx="2.4" fill="#ffd02e"/><rect x="13" y="1" width="10" height="10" rx="2.4" fill="#ff8a24"/><rect x="1" y="13" width="10" height="10" rx="2.4" fill="#13233a"/><rect x="13" y="13" width="10" height="10" rx="2.4" fill="#ee3560"/></svg>Pathlight</a>
+  <button class="place" id="place" type="button" aria-haspopup="dialog"><span class="unseen">Scanned: </span><span id="place-name">Loading</span></button>
+  <button class="ask" id="ask" type="button" aria-haspopup="dialog"><span>Ask who can open, change or delete a file</span><kbd>/</kbd></button>
+  <button class="again" id="again" type="button" hidden>Scan again</button>
+</header>
+
+<main>
+  <h1 class="unseen">Pathlight app</h1>
+  <aside class="side" aria-label="People and problems">
+    <section>
+      <h2>See it as</h2>
+      <div class="people" id="people" role="radiogroup" aria-label="See it as"></div>
+    </section>
+    <section class="work">
+      <div class="tabs" role="tablist" aria-label="Problems">
+        <button role="tab" id="tab-causes" aria-controls="panel" type="button">Causes <b id="causes-count"></b></button>
+        <button role="tab" id="tab-ways" aria-controls="panel" type="button">Break-ins <b id="ways-count"></b></button>
+      </div>
+      <div id="panel" role="tabpanel" tabindex="-1"></div>
+    </section>
+  </aside>
+
+  <section class="map" aria-label="Map of the files">
+    <canvas id="map" tabindex="0" aria-label="Every tile is a file. Arrow keys move, plus and minus zoom, 0 shows everything. Use Ask to reach a file by name."></canvas>
+    <p class="reach" id="reach" aria-live="polite"></p>
+    <div class="legend" id="legend"></div>
+    <div class="zoom"><button type="button" id="in" aria-label="Zoom in">+</button><button type="button" id="out" aria-label="Zoom out">&minus;</button><button type="button" id="all">All</button></div>
+    <div class="tip" id="tip" hidden></div>
+    <div class="busy" id="busy" role="status"><span>Reading the folder</span></div>
+  </section>
+
+  <aside class="detail" id="detail" aria-label="Selected file" hidden></aside>
+</main>
+
+<section class="plan" id="plan" aria-label="Fixes you are trying" hidden></section>
+
+<dialog id="ask-box" aria-label="Ask">
+  <form method="dialog"><input id="ask-text" type="text" autocomplete="off" spellcheck="false" placeholder="who can change backup" aria-label="Question or file name" aria-controls="ask-list"></form>
+  <div id="ask-list"></div>
+</dialog>
+<dialog id="place-box" aria-labelledby="place-title"></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
