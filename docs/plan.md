@@ -38,15 +38,7 @@ Ubuntu 26.04.1 on WSL2, ext4 home, Python 3.14.4, git 2.53, 12 CPU threads. `sud
 8. **`owner` and `group member` are worked out per file**, since each file has its own. They answer "who can do what" and give no risk findings: an owner changing their own file is not a risk. For a named user or `--uid`, rules skip files that user owns.
 9. **Moving to another folder** is checked in A1 too, as an extra table: one random destination per file. A stranger can move a file into a sticky folder and then not be allowed to move it back, so the root parent process puts it back, not the child.
 
-**Gridlock Lab**
-10. **Three random generators per run,** all from the seed: tasks, robot order, and the method's own choices. The first two give the same values to every method.
-11. **Order in a tick:** robots act one after another in the shuffled order, so a robot may enter a cell freed earlier in the same tick. Detection runs after everyone has acted.
-12. **Which robot is taken off:** the one in the cycle with the fewest moves so far, lowest number on a tie. It restarts the same task from its start cell. In narrow aisles there may be only one shortest route, so a "fresh" route can be the same one.
-13. **Waiting** means ticks in a row without moving while holding an unfinished task, including waiting to enter and back-off.
-14. **Labels fixed before we see results.** Deadlock: a cycle in the wait-for graph. Frozen: no robot moves from some tick to the end. Livelock: 100 ticks with at least 5 recoveries and no task finished. Starving: one robot waits 200 ticks while others finish tasks.
-15. **Random order may break the naive livelock by luck.** We report whatever happens and do not change the rules to make it appear.
-16. **"Fix this deadlock"** re-runs the same seed with "nothing" up to the shown tick, then switches to a recovery method.
-17. **What one command can re-create.** `run_all.py` cannot repeat human work (A2 answer sheet, A3 labels), so it reuses the saved files. Timings differ on each run, so reports are always built from the same saved run. A1 asks for the `sudo` password.
+10. **What one command can re-create.** `run_all.py` cannot repeat human work (A2 answer sheet, A3 labels), so it reuses the saved files. Timings differ on each run, so reports are always built from the same saved run. A1 asks for the `sudo` password.
 
 ## Review focus
 
@@ -186,40 +178,6 @@ ask(folder, paths, who) -> dict[path, {"read","write","delete","run","move": boo
 - [ ] A4: 1,000, 10,000 and 100,000 files, 5 runs each, first run shown apart.
 - [ ] A5: on a copy of the A2 folder, a lab script applies the fixes. Check the finding is gone and the owner can still use the file.
 - [ ] Graphs. **CHECKPOINT.**
-
-## Phase 4: Gridlock Lab
-
-### Task 12: Simulation
-**Files:** `warehouse/graph.py`, `warehouse/sim.py`, `tests/test_warehouse.py`
-**Produces:**
-```python
-find_cycle(waits: dict[int, int]) -> list[int]        # robot -> robot it waits for
-LAYOUTS = {"open": 5x5, "aisles": 7x7 from the design}
-METHODS = ("nothing", "naive", "better", "reserve", "banker")   # plus "reserve_fcfs" for the extra run
-shortest_route(layout, start, goal, rng) -> list[cell]   # breadth-first, random among equals
-make_tasks(layout, robots, seed, ticks) -> list[list[route]]   # complete before the run
-is_safe(positions, routes_left) -> bool
-run(layout, method, robots, seed, ticks=2000, record=False, switch=None) -> Result
-```
-- [ ] Floor: two robots in one cell raises `RuntimeError` in any run, not only in tests. No robot enters a shelf or moves more than one cell per tick.
-- [ ] Graph: two robots face to face form a cycle; a ring of four forms a cycle; a queue behind a moving robot does not.
-- [ ] Fairness: all methods get identical task lists and identical order for the same seed; extra random calls inside a method change neither.
-- [ ] Methods: Reserve and Banker's never deadlock on any test seed in either layout; Banker's refuses a hand-made unsafe move and allows a safe one; naive keeps the route, better waits 5-20 ticks.
-- [ ] Demo set: four robots deadlock in under 10 ticks for 1,000 different robot orders. Commit.
-
-### Task 13: Experiment
-**Files:** `experiments/b1.py`, `results/warehouse/`
-- [ ] 2 layouts, 5 methods, 4, 8 and 12 robots, 30 seeds, 2,000 ticks. Write `runs.csv`, `summary.csv`, `events.csv`, `waits.csv` with every measure in design section 9.
-- [ ] Save one full naive trace and one reserve trace. Read each event by event and write what happened in `docs/experiments.md` before any claim of livelock or starvation.
-- [ ] If starvation shows, run `reserve_fcfs` on the same seeds and report what it helps and what it costs. Commit.
-
-### Task 14: Page
-**Files:** `warehouse/server.py`, `warehouse/web/index.html`, `app.js`, `style.css`, `tests/test_server.py`
-- [ ] Python runs the simulation and sends a recording. The browser only plays it. The server listens on 127.0.0.1 only and serves only the three web files and recordings.
-- [ ] Grid, goals, shelves, wait-for graph, event list, counters; start, pause, step both ways, speed, reset; method, layout, robots, seed.
-- [ ] Text labels DEADLOCK, LIVELOCK, STARVING. Compare view on the same tasks.
-- [ ] "Fix this deadlock" offers the two recovery methods only, with the reason on screen.
-- [ ] frontend-design, then Playwright clicks every button. Code review. **CHECKPOINT.**
 
 ## Phase 5: reports
 
