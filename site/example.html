@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>Pathlight report</title>
+<style>
+:root {
+  --ink: #17324a; --soft: #4d6478; --page: #e9eff2; --sheet: #ffffff; --line: #c3d0d8;
+  --critical: #9b1045; --high: #b3470a; --medium: #756000; --low: #3d6480;
+  --open: #1c6e52; --shut: #17324a; --danger: #b3470a;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink);
+  font: 1rem/1.55 Ubuntu, Candara, "Trebuchet MS", sans-serif;
+  font-variant-numeric: lining-nums; }
+main { max-width: 66rem; margin: 0 auto; padding: 2.5rem 1.25rem 5rem; }
+h1 { font-size: 2.1rem; line-height: 1.2; font-weight: 500; margin: 0 0 .4rem; max-width: 24em; }
+h1 span { display: block; font-size: 1.05rem; line-height: 1.5; color: var(--soft); overflow-wrap: anywhere; }
+code { font-family: "Ubuntu Mono", Consolas, monospace; font-size: 1.02em; overflow-wrap: anywhere; }
+.facts { margin: 1.2rem 0 1.8rem; padding: 0; list-style: none; max-width: 76ch; color: var(--soft); }
+.facts li { overflow-wrap: anywhere; margin-bottom: .2rem; }
+table { border-collapse: collapse; margin-bottom: 2rem; }
+th, td { padding: .35rem 1.3rem .35rem 0; text-align: left; font-weight: 400; border-bottom: 1px solid var(--line); }
+td { font-size: 1.35rem; font-variant-numeric: lining-nums tabular-nums; }
+td.zero { color: var(--soft); opacity: .7; }
+.tools { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center;
+  padding: .8rem 0; background: var(--page); border-bottom: 2px solid var(--ink); }
+.tools input[type=search] { flex: 1 1 14rem; }
+input[type=search], select, button { font: inherit; color: inherit; background: var(--sheet);
+  border: 1px solid var(--soft); border-radius: 4px; padding: .4rem .7rem; }
+button { cursor: pointer; }
+button:hover { background: var(--ink); color: #fff; }
+:focus-visible { outline: 3px solid #e0a100; outline-offset: 2px; }
+fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .3rem 1rem; }
+label { white-space: nowrap; }
+#count { margin: 1rem 0; color: var(--soft); }
+details { background: var(--sheet); border-left: 6px solid var(--level); margin-bottom: .5rem; }
+summary { cursor: pointer; padding: .7rem 1rem; display: grid; grid-template-columns: 5.2rem 2.2rem 1fr; gap: .2rem .8rem; }
+summary::-webkit-details-marker { display: none; }
+summary b { color: var(--level); font-weight: 700; }
+summary p { grid-column: 3; margin: 0; color: var(--soft); max-width: 78ch; overflow-wrap: anywhere; }
+.Critical { --level: var(--critical); } .High { --level: var(--high); }
+.Medium { --level: var(--medium); } .Low { --level: var(--low); }
+.more { padding: .2rem 1rem 1.2rem; }
+.more h3 { font-size: 1rem; margin: 1rem 0 .3rem; }
+.more p { margin: .3rem 0; max-width: 78ch; }
+/* The way to the file: one door for each folder. */
+.way { display: flex; flex-wrap: wrap; gap: 1rem .3rem; margin: .6rem 0 0; padding: 0; list-style: none; }
+.way li { width: 7.6rem; padding-right: .5rem; font-size: .9rem; line-height: 1.3; overflow-wrap: anywhere; }
+.way svg { display: block; width: 100%; height: 4rem; margin-bottom: .4rem; }
+.way .floor { stroke: var(--line); stroke-width: 2; }
+.way .frame { fill: none; stroke: currentColor; stroke-width: 2.5; }
+.way .leaf { fill: currentColor; }
+.way .knob { fill: var(--sheet); }
+.way .open { color: var(--open); } .way .danger { color: var(--danger); }
+.way .shut { color: var(--shut); } .way .after { color: #8b9aa5; } .way .file { color: var(--level); }
+.way i { font-style: normal; display: block; color: var(--ink); }
+.fix { display: flex; gap: .6rem; align-items: flex-start; margin: .4rem 0; }
+.fix code { flex: 1; background: var(--page); padding: .4rem .7rem; border-radius: 4px; }
+#rest { margin-top: 1rem; }
+@media (max-width: 34rem) {
+  h1 { font-size: 1.6rem; }
+  .tools { position: static; }
+  summary { grid-template-columns: auto 1fr; } summary code, summary p { grid-column: 1 / -1; }
+  .fix { flex-direction: column; } .fix code { width: 100%; }
+  th, td { padding-right: .8rem; }
+}
+@media print { .tools, button { display: none; } }
+</style>
+</head>
+<body>
+<main>
+<h1 id="title"></h1>
+<ul class="facts" id="facts"></ul>
+<table id="totals"><caption hidden>Number of findings</caption></table>
+<div class="tools">
+  <input type="search" id="search" placeholder="Search names and reasons" aria-label="Search names and reasons">
+  <fieldset id="levels"><legend hidden>Levels to show</legend></fieldset>
+  <select id="certainty" aria-label="Certainty">
+    <option value="">Any certainty</option><option>confirmed</option><option>not fully checked</option>
+  </select>
+  <button type="button" id="csv">Download CSV</button>
+  <button type="button" id="json">Download JSON</button>
+</div>
+<p id="count" role="status"></p>
+<div id="list"></div>
+<button type="button" id="rest" hidden>Show more</button>
+</main>
+<script type="application/json" id="data">{"summary": ["Scanned: /home/riya/demo/tree", "For: Any user on this computer", "Checked: 9 files, 7 folders, 0 other items", "Not checked: 0 could not be opened, 0 vanished, 0 links not followed, 0 on other disks, 1 with an ACL (not fully judged)", "Of 9 files they can read 4, change 2, delete 1 and run 0. Not sure about 1.", "Folders above the scanned folder were assumed to be open."], "scanned": "/home/riya/demo/tree", "who": "Any user on this computer", "time": "2026-12-31 06:40", "totals": {"confirmed": {"Critical": 1, "High": 4, "Medium": 1, "Low": 1}, "not fully checked": {"Critical": 0, "High": 0, "Medium": 0, "Low": 0}}, "findings": [{"rule": "R1", "level": "Critical", "path": "/home/riya/demo/tree/backup.sh", "who": "stranger", "actions": ["read", "change"], "proof": [{"name": "tree", "mode": "755", "note": "ok"}, {"name": "backup.sh", "mode": "666", "note": ""}], "change": "o-w", "change_path": "/home/riya/demo/tree/backup.sh", "hides": "", "certainty": "confirmed", "reason": "", "sentence": "Any user on this computer can change this file: it is 666 and every folder on the way lets them through. Whoever runs it next runs their version.", "fix": "chmod o-w -- /home/riya/demo/tree/backup.sh", "other_fix": "", "warning": "Anyone who is meant to edit this file through these permissions will be stopped."}, {"rule": "R1", "level": "High", "path": "/home/riya/demo/tree/notes.txt", "who": "stranger", "actions": ["read", "change"], "proof": [{"name": "tree", "mode": "755", "note": "ok"}, {"name": "notes.txt", "mode": "666", "note": ""}], "change": "o-w", "change_path": "/home/riya/demo/tree/notes.txt", "hides": "", "certainty": "confirmed", "reason": "", "sentence": "Any user on this computer can change this file: it is 666 and every folder on the way lets them through.", "fix": "chmod o-w -- /home/riya/demo/tree/notes.txt", "other_fix": "", "warning": "Anyone who is meant to edit this file through these permissions will be stopped."}, {"rule": "R2", "level": "High", "path": "/home/riya/demo/tree/team", "who": "stranger", "actions": ["read", "change", "run"], "proof": [{"name": "tree", "mode": "755", "note": "ok"}, {"name": "team", "mode": "777", "note": ""}], "change": "o-w", "change_path": "/home/riya/demo/tree/team", "hides": "", "certainty": "confirmed", "reason": "", "sentence": "Any user on this computer can add, delete and replace files in this folder: it is 777 with no sticky bit.", "fix": "chmod o-w -- /home/riya/demo/tree/team", "other_fix": "chmod +t -- /home/riya/demo/tree/team", "warning": "People who share this folder can no longer add files. If sharing is intended, use the +t command: everyone can still add files, but not delete each other's."}, {"rule": "R3", "level": "High", "path": "/home/riya/demo/tree/team/report.txt", "who": "stranger", "actions": ["delete"], "proof": [{"name": "tree", "mode": "755", "note": "ok"}, {"name": "team", "mode": "777", "note": "they can write, no sticky bit"}, {"name": "report.txt", "mode": "600", "note": ""}], "change": "o-w", "change_path": "/home/riya/demo/tree/team", "hides": "", "certainty": "confirmed", "reason": "", "sentence": "Any user on this computer can delete or replace this file: the file itself is 600, but its folder \"team\" is 777 with no sticky bit.", "fix": "chmod o-w -- /home/riya/demo/tree/team", "other_fix": "chmod +t -- /home/riya/demo/tree/team", "warning": "This changes the folder, so it affects every file in it. If sharing is intended, use the +t command."}, {"rule": "R5", "level": "High", "path": "/home/riya/demo/tree/website/.env", "who": "stranger", "actions": ["read"], "proof": [{"name": "tree", "mode": "755", "note": "ok"}, {"name": "website", "mode": "755", "note": "ok"}, {"name": ".env", "mode": "644", "note": ""}], "change": "o-r", "change_path": "/home/riya/demo/tree/website/.env", "hides": "", "certainty": "confirmed", "reason": "", "sentence": "Any user on this computer can read this private-looking file: it is 644 and every folder on the way lets them through.", "fix": "chmod o-r -- /home/riya/demo/tree/website/.env", "other_fix": "", "warning": "Programs that read this file as another user will be stopped. If it held a real secret, also change that secret: it may already have been read."}, {"rule": "R7", "level": "Medium", "path": "/home/riya/demo/tree/.ssh", "who": "SSH", "actions": [], "proof": [{"name": ".ssh", "mode": "775", "note": ""}], "change": "go-w", "change_path": "/home/riya/demo/tree/.ssh", "hides": "", "certainty": "confirmed", "reason": "", "sentence": "The mode is 775, which is wider than SSH accepts, so SSH may refuse to use it.", "fix": "chmod go-w -- /home/riya/demo/tree/.ssh", "other_fix": "", "warning": "Other users lose the access they had here. SSH itself does not need them to have it."}, {"rule": "R8", "level": "Low", "path": "/home/riya/demo/tree/private/diary.txt", "who": "stranger", "actions": [], "proof": [{"name": "tree", "mode": "755", "note": "ok"}, {"name": "private", "mode": "700", "note": "blocks them"}, {"name": "diary.txt", "mode": "666", "note": ""}], "change": "o-w", "change_path": "/home/riya/demo/tree/private/diary.txt", "hides": "R1", "certainty": "confirmed", "reason": "", "sentence": "Safe now, because the folder \"private\" keeps others out. If that folder is opened, any user on this computer could change this file (mode 666).", "fix": "chmod o-w -- /home/riya/demo/tree/private/diary.txt", "other_fix": "", "warning": "Little should change, because the private folder already keeps these people out."}], "csv": "level,rule,certainty,reason,path,who,actions,sentence,fix,other_fix,warning,proof\r\nCritical,R1,confirmed,,/home/riya/demo/tree/backup.sh,stranger,\"read, change\",Any user on this computer can change this file: it is 666 and every folder on the way lets them through. Whoever runs it next runs their version.,chmod o-w -- /home/riya/demo/tree/backup.sh,,Anyone who is meant to edit this file through these permissions will be stopped.,tree ok \u003e backup.sh\r\nHigh,R1,confirmed,,/home/riya/demo/tree/notes.txt,stranger,\"read, change\",Any user on this computer can change this file: it is 666 and every folder on the way lets them through.,chmod o-w -- /home/riya/demo/tree/notes.txt,,Anyone who is meant to edit this file through these permissions will be stopped.,tree ok \u003e notes.txt\r\nHigh,R2,confirmed,,/home/riya/demo/tree/team,stranger,\"read, change, run\",\"Any user on this computer can add, delete and replace files in this folder: it is 777 with no sticky bit.\",chmod o-w -- /home/riya/demo/tree/team,chmod +t -- /home/riya/demo/tree/team,\"People who share this folder can no longer add files. If sharing is intended, use the +t command: everyone can still add files, but not delete each other's.\",tree ok \u003e team\r\nHigh,R3,confirmed,,/home/riya/demo/tree/team/report.txt,stranger,delete,\"Any user on this computer can delete or replace this file: the file itself is 600, but its folder \"\"team\"\" is 777 with no sticky bit.\",chmod o-w -- /home/riya/demo/tree/team,chmod +t -- /home/riya/demo/tree/team,\"This changes the folder, so it affects every file in it. If sharing is intended, use the +t command.\",\"tree ok \u003e team they can write, no sticky bit \u003e report.txt\"\r\nHigh,R5,confirmed,,/home/riya/demo/tree/website/.env,stranger,read,Any user on this computer can read this private-looking file: it is 644 and every folder on the way lets them through.,chmod o-r -- /home/riya/demo/tree/website/.env,,\"Programs that read this file as another user will be stopped. If it held a real secret, also change that secret: it may already have been read.\",tree ok \u003e website ok \u003e .env\r\nMedium,R7,confirmed,,/home/riya/demo/tree/.ssh,SSH,,\"The mode is 775, which is wider than SSH accepts, so SSH may refuse to use it.\",chmod go-w -- /home/riya/demo/tree/.ssh,,Other users lose the access they had here. SSH itself does not need them to have it.,.ssh\r\nLow,R8,confirmed,,/home/riya/demo/tree/private/diary.txt,stranger,,\"Safe now, because the folder \"\"private\"\" keeps others out. If that folder is opened, any user on this computer could change this file (mode 666).\",chmod o-w -- /home/riya/demo/tree/private/diary.txt,,\"Little should change, because the private folder already keeps these people out.\",tree ok \u003e private blocks them \u003e diary.txt\r\n", "json": "{\n \"scanned\": \"/home/riya/demo/tree\",\n \"who\": \"stranger\",\n \"who_text\": \"Any user on this computer\",\n \"note\": \"\",\n \"assume_reachable\": true,\n \"time\": \"2026-12-31 06:40\",\n \"stats\": {\n  \"files\": 9,\n  \"folders\": 7,\n  \"links\": 0,\n  \"others\": 0,\n  \"acl\": 1,\n  \"unreadable\": 0,\n  \"vanished\": 0,\n  \"other_filesystem\": 0\n },\n \"access\": {\n  \"files\": 9,\n  \"read\": 4,\n  \"change\": 2,\n  \"delete\": 1,\n  \"run\": 0,\n  \"not sure\": 1\n },\n \"totals\": {\n  \"confirmed\": {\n   \"Critical\": 1,\n   \"High\": 4,\n   \"Medium\": 1,\n   \"Low\": 1\n  },\n  \"not fully checked\": {\n   \"Critical\": 0,\n   \"High\": 0,\n   \"Medium\": 0,\n   \"Low\": 0\n  }\n },\n \"findings\": [\n  {\n   \"rule\": \"R1\",\n   \"level\": \"Critical\",\n   \"path\": \"/home/riya/demo/tree/backup.sh\",\n   \"who\": \"stranger\",\n   \"actions\": [\n    \"read\",\n    \"change\"\n   ],\n   \"proof\": [\n    {\n     \"name\": \"tree\",\n     \"mode\": 493,\n     \"note\": \"ok\"\n    },\n    {\n     \"name\": \"backup.sh\",\n     \"mode\": 438,\n     \"note\": \"\"\n    }\n   ],\n   \"change\": \"o-w\",\n   \"change_path\": \"/home/riya/demo/tree/backup.sh\",\n   \"hides\": \"\",\n   \"certainty\": \"confirmed\",\n   \"reason\": \"\",\n   \"sentence\": \"Any user on this computer can change this file: it is 666 and every folder on the way lets them through. Whoever runs it next runs their version.\",\n   \"fix\": \"chmod o-w -- /home/riya/demo/tree/backup.sh\",\n   \"other_fix\": \"\",\n   \"warning\": \"Anyone who is meant to edit this file through these permissions will be stopped.\"\n  },\n  {\n   \"rule\": \"R1\",\n   \"level\": \"High\",\n   \"path\": \"/home/riya/demo/tree/notes.txt\",\n   \"who\": \"stranger\",\n   \"actions\": [\n    \"read\",\n    \"change\"\n   ],\n   \"proof\": [\n    {\n     \"name\": \"tree\",\n     \"mode\": 493,\n     \"note\": \"ok\"\n    },\n    {\n     \"name\": \"notes.txt\",\n     \"mode\": 438,\n     \"note\": \"\"\n    }\n   ],\n   \"change\": \"o-w\",\n   \"change_path\": \"/home/riya/demo/tree/notes.txt\",\n   \"hides\": \"\",\n   \"certainty\": \"confirmed\",\n   \"reason\": \"\",\n   \"sentence\": \"Any user on this computer can change this file: it is 666 and every folder on the way lets them through.\",\n   \"fix\": \"chmod o-w -- /home/riya/demo/tree/notes.txt\",\n   \"other_fix\": \"\",\n   \"warning\": \"Anyone who is meant to edit this file through these permissions will be stopped.\"\n  },\n  {\n   \"rule\": \"R2\",\n   \"level\": \"High\",\n   \"path\": \"/home/riya/demo/tree/team\",\n   \"who\": \"stranger\",\n   \"actions\": [\n    \"read\",\n    \"change\",\n    \"run\"\n   ],\n   \"proof\": [\n    {\n     \"name\": \"tree\",\n     \"mode\": 493,\n     \"note\": \"ok\"\n    },\n    {\n     \"name\": \"team\",\n     \"mode\": 511,\n     \"note\": \"\"\n    }\n   ],\n   \"change\": \"o-w\",\n   \"change_path\": \"/home/riya/demo/tree/team\",\n   \"hides\": \"\",\n   \"certainty\": \"confirmed\",\n   \"reason\": \"\",\n   \"sentence\": \"Any user on this computer can add, delete and replace files in this folder: it is 777 with no sticky bit.\",\n   \"fix\": \"chmod o-w -- /home/riya/demo/tree/team\",\n   \"other_fix\": \"chmod +t -- /home/riya/demo/tree/team\",\n   \"warning\": \"People who share this folder can no longer add files. If sharing is intended, use the +t command: everyone can still add files, but not delete each other's.\"\n  },\n  {\n   \"rule\": \"R3\",\n   \"level\": \"High\",\n   \"path\": \"/home/riya/demo/tree/team/report.txt\",\n   \"who\": \"stranger\",\n   \"actions\": [\n    \"delete\"\n   ],\n   \"proof\": [\n    {\n     \"name\": \"tree\",\n     \"mode\": 493,\n     \"note\": \"ok\"\n    },\n    {\n     \"name\": \"team\",\n     \"mode\": 511,\n     \"note\": \"they can write, no sticky bit\"\n    },\n    {\n     \"name\": \"report.txt\",\n     \"mode\": 384,\n     \"note\": \"\"\n    }\n   ],\n   \"change\": \"o-w\",\n   \"change_path\": \"/home/riya/demo/tree/team\",\n   \"hides\": \"\",\n   \"certainty\": \"confirmed\",\n   \"reason\": \"\",\n   \"sentence\": \"Any user on this computer can delete or replace this file: the file itself is 600, but its folder \\\"team\\\" is 777 with no sticky bit.\",\n   \"fix\": \"chmod o-w -- /home/riya/demo/tree/team\",\n   \"other_fix\": \"chmod +t -- /home/riya/demo/tree/team\",\n   \"warning\": \"This changes the folder, so it affects every file in it. If sharing is intended, use the +t command.\"\n  },\n  {\n   \"rule\": \"R5\",\n   \"level\": \"High\",\n   \"path\": \"/home/riya/demo/tree/website/.env\",\n   \"who\": \"stranger\",\n   \"actions\": [\n    \"read\"\n   ],\n   \"proof\": [\n    {\n     \"name\": \"tree\",\n     \"mode\": 493,\n     \"note\": \"ok\"\n    },\n    {\n     \"name\": \"website\",\n     \"mode\": 493,\n     \"note\": \"ok\"\n    },\n    {\n     \"name\": \".env\",\n     \"mode\": 420,\n     \"note\": \"\"\n    }\n   ],\n   \"change\": \"o-r\",\n   \"change_path\": \"/home/riya/demo/tree/website/.env\",\n   \"hides\": \"\",\n   \"certainty\": \"confirmed\",\n   \"reason\": \"\",\n   \"sentence\": \"Any user on this computer can read this private-looking file: it is 644 and every folder on the way lets them through.\",\n   \"fix\": \"chmod o-r -- /home/riya/demo/tree/website/.env\",\n   \"other_fix\": \"\",\n   \"warning\": \"Programs that read this file as another user will be stopped. If it held a real secret, also change that secret: it may already have been read.\"\n  },\n  {\n   \"rule\": \"R7\",\n   \"level\": \"Medium\",\n   \"path\": \"/home/riya/demo/tree/.ssh\",\n   \"who\": \"SSH\",\n   \"actions\": [],\n   \"proof\": [\n    {\n     \"name\": \".ssh\",\n     \"mode\": 509,\n     \"note\": \"\"\n    }\n   ],\n   \"change\": \"go-w\",\n   \"change_path\": \"/home/riya/demo/tree/.ssh\",\n   \"hides\": \"\",\n   \"certainty\": \"confirmed\",\n   \"reason\": \"\",\n   \"sentence\": \"The mode is 775, which is wider than SSH accepts, so SSH may refuse to use it.\",\n   \"fix\": \"chmod go-w -- /home/riya/demo/tree/.ssh\",\n   \"other_fix\": \"\",\n   \"warning\": \"Other users lose the access they had here. SSH itself does not need them to have it.\"\n  },\n  {\n   \"rule\": \"R8\",\n   \"level\": \"Low\",\n   \"path\": \"/home/riya/demo/tree/private/diary.txt\",\n   \"who\": \"stranger\",\n   \"actions\": [],\n   \"proof\": [\n    {\n     \"name\": \"tree\",\n     \"mode\": 493,\n     \"note\": \"ok\"\n    },\n    {\n     \"name\": \"private\",\n     \"mode\": 448,\n     \"note\": \"blocks them\"\n    },\n    {\n     \"name\": \"diary.txt\",\n     \"mode\": 438,\n     \"note\": \"\"\n    }\n   ],\n   \"change\": \"o-w\",\n   \"change_path\": \"/home/riya/demo/tree/private/diary.txt\",\n   \"hides\": \"R1\",\n   \"certainty\": \"confirmed\",\n   \"reason\": \"\",\n   \"sentence\": \"Safe now, because the folder \\\"private\\\" keeps others out. If that folder is opened, any user on this computer could change this file (mode 666).\",\n   \"fix\": \"chmod o-w -- /home/riya/demo/tree/private/diary.txt\",\n   \"other_fix\": \"\",\n   \"warning\": \"Little should change, because the private folder already keeps these people out.\"\n  }\n ]\n}\n"}</script>
+<script>
+"use strict";
+// Names from the disk are only ever added with textContent, so they cannot become HTML.
+const data = JSON.parse(document.getElementById("data").textContent);
+const levels = ["Critical", "High", "Medium", "Low"];
+const page = 100;
+let shown = page;
+const $ = id => document.getElementById(id);
+
+function make(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+
+function door(kind) {
+  const svg = document.createElementNS("http:" + "//www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 76 40");
+  svg.setAttribute("preserveAspectRatio", "xMinYMax meet");
+  svg.setAttribute("aria-hidden", "true");
+  const shapes = {
+    open: [["frame", "M2 39V3H24V39"], ["leaf", "M24 3L36 8V39L24 39Z"]],
+    shut: [["frame", "M2 39V3H24V39"], ["leaf", "M2 3H24V39H2Z"], ["knob", "M18 20h3v4h-3z"]],
+    file: [["leaf", "M4 11H18L25 18V39H4Z"]],
+  };
+  const parts = [["floor", "M0 39H76"], ...shapes[kind]];
+  for (const [name, path] of parts) {
+    const part = document.createElementNS(svg.namespaceURI, "path");
+    part.setAttribute("class", name);
+    part.setAttribute("d", path);
+    svg.append(part);
+  }
+  return svg;
+}
+
+function way(proof) {
+  const list = make("ol", undefined, "way");
+  proof.forEach((step, i) => {
+    const last = i === proof.length - 1;
+    const kind = last ? "file" : step.note.startsWith("blocks") ? "shut"
+      : step.note.startsWith("not reached") ? "after" : step.note.includes("no sticky") ? "danger" : "open";
+    const item = make("li", undefined, kind);
+    item.append(door(last ? "file" : kind === "shut" || kind === "after" ? "shut" : "open"));
+    item.append(make("code", step.name), make("i", "mode " + step.mode));
+    if (step.note) item.append(make("span", step.note === "ok" ? "lets them through" : step.note));
+    list.append(item);
+  });
+  return list;
+}
+
+async function copy(text, button) {
+  let done = true;
+  try { await navigator.clipboard.writeText(text); }
+  catch {
+    // Older way, for browsers that block the clipboard on local files.
+    const box = make("textarea", text);
+    document.body.append(box); box.select();
+    done = document.execCommand("copy"); box.remove();
+  }
+  button.textContent = done ? "Copied" : "Select and copy by hand";
+  setTimeout(() => { button.textContent = "Copy"; }, 1500);
+}
+
+function fix(command) {
+  const row = make("div", undefined, "fix");
+  const button = make("button", "Copy");
+  button.type = "button";
+  button.addEventListener("click", () => copy(command, button));
+  row.append(make("code", command), button);
+  return row;
+}
+
+function card(f) {
+  const box = make("details", undefined, f.level);
+  const head = make("summary");
+  head.append(make("b", f.level), make("span", f.rule), make("code", f.path), make("p", f.sentence));
+  box.append(head);
+  box.addEventListener("toggle", () => {
+    if (box.children.length > 1) return;   // filled in once, when first opened
+    const more = make("div", undefined, "more");
+    if (f.reason) more.append(make("p", "Not fully checked: " + f.reason));
+    more.append(make("h3", "The way there"), way(f.proof));
+    if (f.actions.length) more.append(make("p", "They can: " + f.actions.join(", ")));
+    more.append(make("h3", "Fix"), fix(f.fix));
+    if (f.other_fix) more.append(make("p", "Or, if sharing is intended:"), fix(f.other_fix));
+    more.append(make("p", "Careful: " + f.warning));
+    box.append(more);
+  });
+  return box;
+}
+
+function matching() {
+  const words = $("search").value.trim().toLowerCase();
+  const wanted = new Set([...document.querySelectorAll("#levels input:checked")].map(b => b.value));
+  const certainty = $("certainty").value;
+  return data.findings.filter(f => wanted.has(f.level) && (!certainty || f.certainty === certainty)
+    && (!words || (f.path + " " + f.rule + " " + f.sentence).toLowerCase().includes(words)));
+}
+
+function draw() {
+  const found = matching();
+  $("list").replaceChildren(...found.slice(0, shown).map(card));
+  $("count").textContent = !data.findings.length
+    ? "No findings. See above for what could not be checked."
+    : !found.length ? "Nothing matches. Clear the search or tick more levels."
+    : `Showing ${Math.min(shown, found.length)} of ${found.length} matching findings (${data.findings.length} in total)`;
+  $("rest").hidden = found.length <= shown;
+}
+
+function download(name, type, text) {
+  const link = make("a");
+  link.href = URL.createObjectURL(new Blob([text], { type }));
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
+function start() {
+  const n = data.findings.length;
+  $("title").append(`${n} ${n === 1 ? "finding" : "findings"} for: ${data.who[0].toLowerCase() + data.who.slice(1)}`,
+    make("span", `${data.scanned}, checked ${data.time}`));
+  $("facts").append(...data.summary.slice(2).map(line => make("li", line)));
+  const head = make("tr"); head.append(make("th", ""), ...levels.map(l => make("th", l)));
+  $("totals").append(head);
+  for (const [name, counts] of Object.entries(data.totals)) {
+    const row = make("tr");
+    row.append(make("th", name[0].toUpperCase() + name.slice(1)),
+      ...levels.map(l => make("td", counts[l], counts[l] ? "" : "zero")));
+    $("totals").append(row);
+  }
+  for (const level of levels) {
+    const label = make("label"), box = make("input");
+    box.type = "checkbox"; box.value = level; box.checked = true;
+    label.append(box, " " + level);
+    $("levels").append(label);
+  }
+  const again = () => { shown = page; draw(); };
+  $("search").addEventListener("input", again);
+  $("levels").addEventListener("change", again);
+  $("certainty").addEventListener("change", again);
+  $("rest").addEventListener("click", () => { shown += page; draw(); });
+  $("csv").addEventListener("click", () => download("pathlight.csv", "text/csv", data.csv));
+  $("json").addEventListener("click", () => download("pathlight.json", "application/json", data.json));
+  draw();
+}
+start();
+</script>
+</body>
+</html>
