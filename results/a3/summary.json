@@ -1,0 +1,249 @@
+{
+ "experiment": "A3",
+ "run": {
+  "commit": "007aa58",
+  "finished": "2026-12-31T10:35:55",
+  "python": "3.14.4",
+  "kernel": "6.18.58.1-microsoft-standard-WSL2"
+ },
+ "places": {
+  "/etc": {
+   "stats": {
+    "files": 714,
+    "folders": 176,
+    "links": 482,
+    "others": 0,
+    "acl": 0,
+    "unreadable": 4,
+    "vanished": 0,
+    "other_filesystem": 0
+   },
+   "access": {
+    "files": 714,
+    "read": 704,
+    "change": 0,
+    "delete": 0,
+    "run": 43,
+    "not sure": 0
+   },
+   "alerts": 1,
+   "low": 0,
+   "not_sure": 0,
+   "by_rule": {
+    "R5": 1
+   },
+   "low_hides": {},
+   "changed_by_the_scan": false,
+   "find": {
+    "alerts": 1,
+    "by_command": {
+     "file anyone may write": 0,
+     "folder anyone may write, no sticky bit": 0,
+     "SUID or SGID file": 0,
+     "private name anyone may read": 1,
+     "no owner or group": 0,
+     "SSH folder or file too open": 0
+    },
+    "also_pathlight_alert": 1,
+    "pathlight_says_low": 0,
+    "pathlight_says_fine": 0,
+    "only_pathlight": 0
+   },
+   "alert_list": [
+    {
+     "rule": "R5",
+     "level": "High",
+     "path": "/etc/.resolv.conf.systemd-resolved.bak",
+     "sentence": "Any user on this computer can read this private-looking file: it is 644 and every folder on the way lets them through."
+    }
+   ],
+   "find_only": []
+  },
+  "/usr": {
+   "stats": {
+    "files": 43329,
+    "folders": 5170,
+    "links": 3060,
+    "others": 0,
+    "acl": 0,
+    "unreadable": 0,
+    "vanished": 0,
+    "other_filesystem": 4
+   },
+   "access": {
+    "files": 43329,
+    "read": 43328,
+    "change": 0,
+    "delete": 0,
+    "run": 1335,
+    "not sure": 0
+   },
+   "alerts": 6,
+   "low": 0,
+   "not_sure": 0,
+   "by_rule": {
+    "R4": 1,
+    "R5": 5
+   },
+   "low_hides": {},
+   "changed_by_the_scan": false,
+   "find": {
+    "alerts": 25,
+    "by_command": {
+     "file anyone may write": 0,
+     "folder anyone may write, no sticky bit": 0,
+     "SUID or SGID file": 20,
+     "private name anyone may read": 5,
+     "no owner or group": 0,
+     "SSH folder or file too open": 0
+    },
+    "also_pathlight_alert": 6,
+    "pathlight_says_low": 0,
+    "pathlight_says_fine": 19,
+    "only_pathlight": 0
+   },
+   "alert_list": [
+    {
+     "rule": "R4",
+     "level": "High",
+     "path": "/usr/lib/landscape/apt-update",
+     "sentence": "Whoever runs this program gets the rights of its owner, and it is not one of the system programs known to need that (mode 4754)."
+    },
+    {
+     "rule": "R5",
+     "level": "High",
+     "path": "/usr/lib/python3/dist-packages/twisted/internet/test/fake_CAs/chain.pem",
+     "sentence": "Any user on this computer can read this private-looking file: it is 644 and every folder on the way lets them through."
+    },
+    {
+     "rule": "R5",
+     "level": "High",
+     "path": "/usr/lib/python3/dist-packages/twisted/internet/test/fake_CAs/thing1.pem",
+     "sentence": "Any user on this computer can read this private-looking file: it is 644 and every folder on the way lets them through."
+    },
+    {
+     "rule": "R5",
+     "level": "High",
+     "path": "/usr/lib/python3/dist-packages/twisted/internet/test/fake_CAs/thing2-duplicate.pem",
+     "sentence": "Any user on this computer can read this private-looking file: it is 644 and every folder on the way lets them through."
+    },
+    {
+     "rule": "R5",
+     "level": "High",
+     "path": "/usr/lib/python3/dist-packages/twisted/internet/test/fake_CAs/thing2.pem",
+     "sentence": "Any user on this computer can read this private-looking file: it is 644 and every folder on the way lets them through."
+    },
+    {
+     "rule": "R5",
+     "level": "High",
+     "path": "/usr/lib/python3/dist-packages/twisted/test/server.pem",
+     "sentence": "Any user on this computer can read this private-looking file: it is 644 and every folder on the way lets them through."
+    }
+   ],
+   "find_only": [
+    "/usr/bin/chage",
+    "/usr/bin/chfn",
+    "/usr/bin/chsh",
+    "/usr/bin/crontab",
+    "/usr/bin/expiry",
+    "/usr/bin/fusermount3",
+    "/usr/bin/gpasswd",
+    "/usr/bin/mount",
+    "/usr/bin/passwd",
+    "/usr/bin/ssh-agent",
+    "/usr/bin/su",
+    "/usr/bin/sudo.ws",
+    "/usr/bin/umount",
+    "/usr/lib/cargo/bin/su",
+    "/usr/lib/cargo/bin/sudo",
+    "/usr/lib/dbus-1.0/dbus-daemon-launch-helper",
+    "/usr/lib/openssh/ssh-keysign",
+    "/usr/sbin/pam_extrausers_chkpwd",
+    "/usr/sbin/unix_chkpwd"
+   ]
+  },
+  "home": {
+   "stats": {
+    "files": 210922,
+    "folders": 29176,
+    "links": 1298,
+    "others": 0,
+    "acl": 0,
+    "unreadable": 14,
+    "vanished": 0,
+    "other_filesystem": 0
+   },
+   "access": {
+    "files": 210922,
+    "read": 0,
+    "change": 0,
+    "delete": 0,
+    "run": 0,
+    "not sure": 0
+   },
+   "alerts": 0,
+   "low": 1847,
+   "not_sure": 0,
+   "by_rule": {
+    "R8": 1847
+   },
+   "low_hides": {
+    "R1": 382,
+    "R5": 35,
+    "R2": 432,
+    "R3": 998
+   },
+   "changed_by_the_scan": null,
+   "find": {
+    "alerts": 867,
+    "by_command": {
+     "file anyone may write": 382,
+     "folder anyone may write, no sticky bit": 432,
+     "SUID or SGID file": 0,
+     "private name anyone may read": 53,
+     "no owner or group": 0,
+     "SSH folder or file too open": 0
+    },
+    "also_pathlight_alert": 0,
+    "pathlight_says_low": 849,
+    "pathlight_says_fine": 18,
+    "only_pathlight": 0
+   }
+  },
+  "home, if it were open": {
+   "stats": {
+    "files": 210922,
+    "folders": 29176,
+    "links": 1298,
+    "others": 0,
+    "acl": 0,
+    "unreadable": 14,
+    "vanished": 0,
+    "other_filesystem": 0
+   },
+   "access": {
+    "files": 210922,
+    "read": 87152,
+    "change": 183,
+    "delete": 1172,
+    "run": 555,
+    "not sure": 0
+   },
+   "alerts": 1631,
+   "low": 216,
+   "not_sure": 0,
+   "by_rule": {
+    "R1": 183,
+    "R2": 432,
+    "R3": 998,
+    "R5": 18,
+    "R8": 216
+   },
+   "low_hides": {
+    "R1": 199,
+    "R5": 17
+   },
+   "changed_by_the_scan": null
+  }
+ }
+}

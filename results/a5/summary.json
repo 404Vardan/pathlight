@@ -1,0 +1,27 @@
+{
+ "experiment": "A5",
+ "run": {
+  "commit": "007aa58",
+  "finished": "2026-12-31T10:35:55",
+  "python": "3.14.4",
+  "kernel": "6.18.58.1-microsoft-standard-WSL2"
+ },
+ "fix": {
+  "alerts_before": 39,
+  "commands": 33,
+  "gone": 39,
+  "still_there": [],
+  "new": [],
+  "owner_paths": 95,
+  "owner_lost": []
+ },
+ "keep sharing": {
+  "alerts_before": 39,
+  "commands": 33,
+  "gone": 39,
+  "still_there": [],
+  "new": [],
+  "owner_paths": 95,
+  "owner_lost": []
+ }
+}

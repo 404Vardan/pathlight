@@ -1,0 +1,32 @@
+{
+ "experiment": "A4",
+ "run": {
+  "commit": "007aa58",
+  "finished": "2026-12-31T10:37:39",
+  "python": "3.14.4",
+  "kernel": "6.18.58.1-microsoft-standard-WSL2"
+ },
+ "sizes": {
+  "1000": {
+   "first": 0.3665,
+   "median_of_rest": 0.364,
+   "slowest": 0.3746,
+   "memory_mb": 16.9,
+   "find_median": 0.0537
+  },
+  "10000": {
+   "first": 0.8854,
+   "median_of_rest": 0.86745,
+   "slowest": 0.899,
+   "memory_mb": 25.5,
+   "find_median": 0.4155
+  },
+  "100000": {
+   "first": 8.1287,
+   "median_of_rest": 6.9746500000000005,
+   "slowest": 8.2279,
+   "memory_mb": 133.8,
+   "find_median": 4.1151
+  }
+ }
+}
