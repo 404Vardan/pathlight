@@ -18,7 +18,7 @@ WARNINGS = {
     "R5": "Programs that read this file as another user will be stopped. "
           "If it held a real secret, also change that secret: it may already have been read.",
     "R6": "First find out whose file this was. Root is only a safe place to park it.",
-    "R7": "Nobody else will be able to use these files. SSH does not need them to.",
+    "R7": "Other users lose the access they had here. SSH itself does not need them to have it.",
     "R8": "Little should change, because the private folder already keeps these people out.",
 }
 
