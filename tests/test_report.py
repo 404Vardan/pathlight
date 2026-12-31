@@ -193,24 +193,30 @@ class HostileNames(ReportCase):
 
 
 class DemoFolder(unittest.TestCase):
+    def use_name(self, name):
+        """Work in a folder of our own, so a real demo folder is never touched."""
+        patch = mock.patch.object(demo_tree, "NAME", name)
+        patch.start()
+        self.addCleanup(patch.stop)   # clean-ups run last to first, so this one runs last
+
     def test_it_holds_every_promised_rule_and_can_be_made_twice(self):
-        with mock.patch.object(demo_tree, "NAME", "tmp-lab-demo-test"):
-            self.addCleanup(demo_tree.remove)
-            demo_tree.make()
-            tree = demo_tree.make()
-            data = report.collect(tree, report.choose_person("stranger"), assume_reachable=True)
+        self.use_name("tmp-lab-demo-test")
+        self.addCleanup(demo_tree.remove)
+        demo_tree.make()
+        tree = demo_tree.make()
+        data = report.collect(tree, report.choose_person("stranger"), assume_reachable=True)
         rules = {f["rule"] for f in data["findings"]}
         self.assertLessEqual({"R1", "R2", "R3", "R5", "R7", "R8"}, rules)
         self.assertEqual(data["stats"]["acl"], 1)
         self.assertNotIn("safe", {f["path"].split("/tree/")[1].split("/")[0] for f in data["findings"]})
 
     def test_it_will_not_replace_a_folder_it_did_not_make(self):
-        with mock.patch.object(demo_tree, "NAME", "tmp-lab-demo-other"):
-            path = demo_tree.place()
-            os.mkdir(path)
-            self.addCleanup(os.rmdir, path)
-            with self.assertRaises(demo_tree.LabError):
-                demo_tree.make()
+        self.use_name("tmp-lab-demo-other")
+        path = demo_tree.place()
+        os.mkdir(path)
+        self.addCleanup(os.rmdir, path)
+        with self.assertRaises(demo_tree.LabError):
+            demo_tree.make()
 
 
 class Choosing(unittest.TestCase):
