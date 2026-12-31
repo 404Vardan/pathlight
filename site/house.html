@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pathlight: who can really open this file?</title>
+<meta name="description" content="Pathlight follows the whole path to a Linux file and shows who can really read, change or delete it.">
+<meta name="theme-color" content="#28505c">
+<link rel="icon" href="icon.svg">
+<link rel="preload" href="vendor/overpass.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="house.css">
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="index.html">Pathlight</a>
+  <nav aria-label="Page"><a href="https://github.com/404Vardan/pathlight">GitHub</a><a href="app.html">Open the app</a></nav>
+</header>
+<main id="top">
+<section class="story" id="story" aria-label="How a file is really reached">
+  <div class="stage">
+    <canvas id="film" role="img" aria-label="A cutaway house with three rooms. Each room is a folder, and each door between them is that folder's permission."></canvas>
+    <div class="beats">
+      <div class="beat"><h1>Who can really open this file?</h1><p>Pathlight walks the whole way to a file, folder by folder, as Linux does. It lights up how far someone gets.</p></div>
+      <div class="beat"><h2>The file says yes to everyone</h2><p>Its mode is 666. A check that only looks at the file raises an alarm.</p></div>
+      <div class="beat"><h2>The second door says no</h2><p>The folder on the way is 700. A stranger never reaches the file, so that alarm was false.</p></div>
+      <div class="beat"><h2>Now swap the locks</h2><p>This file is private, 600. But its folder is open to all, 777.</p></div>
+      <div class="beat"><h2>Locked, and still taken</h2><p>Deleting or replacing a file is decided by its folder. A check of the file alone stays silent.</p></div>
+    </div>
+    <p class="hint" id="hint">Scroll to walk in</p>
+  </div>
+</section>
+
+<section class="alarms" aria-labelledby="alarms-title">
+  <div class="wrap two">
+    <div>
+      <h2 id="alarms-title">Most alarms ring for a door nobody can reach</h2>
+      <p id="alarms-text"></p>
+    </div>
+    <div class="hundred" id="hundred" role="img"></div>
+  </div>
+</section>
+
+<section class="proof" aria-labelledby="proof-title">
+  <div class="wrap">
+    <h2 id="proof-title">We let Linux mark our work</h2>
+    <p class="big" id="score"></p>
+  </div>
+</section>
+
+<section class="go">
+  <div class="wrap">
+    <h2>Walk through it yourself</h2>
+    <a class="button" href="app.html">Open the app</a>
+  </div>
+</section>
+</main>
+
+<script type="module" src="house.js"></script>
+</body>
+</html>

@@ -3,65 +3,124 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pathlight: who can really open this file?</title>
-<meta name="description" content="Pathlight follows the whole path to a Linux file and shows who can really read, change or delete it.">
-<meta name="theme-color" content="#28505c">
+<title>Pathlight: see your computer the way a stranger does</title>
+<meta name="description" content="Pathlight lights up every file someone can really reach on a Linux computer, shows how accounts can be taken over, and lets you try a fix before you run it.">
 <link rel="icon" href="icon.svg">
-<link rel="preload" href="vendor/overpass.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
+<link rel="preload" href="vendor/funnel-display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="land.css">
 </head>
 <body>
-<header class="bar">
-  <a class="brand" href="#top">Pathlight</a>
-  <nav aria-label="Page"><a href="https://github.com/404Vardan/pathlight">GitHub</a><a href="demo.html">Open the demo</a></nav>
+<header class="top" id="top">
+  <a class="brand" href="#main"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="10" height="10" rx="2.4" fill="#ffd02e"/><rect x="13" y="1" width="10" height="10" rx="2.4" fill="#ff8a24"/><rect x="1" y="13" width="10" height="10" rx="2.4" fill="#13233a"/><rect x="13" y="13" width="10" height="10" rx="2.4" fill="#ee3560"/></svg>Pathlight</a>
+  <nav aria-label="Page"><a href="#try">Try a fix</a><a href="#proof">Proof</a><a href="#start">Install</a><a class="main" href="app.html">Open the app</a></nav>
 </header>
-<main id="top">
-<section class="story" id="story" aria-label="How a file is really reached">
+
+<main id="main">
+<section class="story" id="story" aria-label="How a stranger becomes root">
   <div class="stage">
-    <canvas id="film" role="img" aria-label="A cutaway house with three rooms. Each room is a folder, and each door between them is that folder's permission."></canvas>
-    <div class="beats">
-      <div class="beat"><h1>Who can really open this file?</h1><p>Pathlight walks the whole way to a file, folder by folder, as Linux does. It lights up how far someone gets.</p></div>
-      <div class="beat"><h2>The file says yes to everyone</h2><p>Its mode is 666. A check that only looks at the file raises an alarm.</p></div>
-      <div class="beat"><h2>The second door says no</h2><p>The folder on the way is 700. A stranger never reaches the file, so that alarm was false.</p></div>
-      <div class="beat"><h2>Now swap the locks</h2><p>This file is private, 600. But its folder is open to all, 777.</p></div>
-      <div class="beat"><h2>Locked, and still taken</h2><p>Deleting or replacing a file is decided by its folder. A check of the file alone stays silent.</p></div>
-    </div>
-    <p class="hint" id="hint">Scroll to walk in</p>
+    <canvas id="board" aria-hidden="true"></canvas>
+    <div class="pin" id="pin" aria-hidden="true"></div>
+    <div class="beat first on"><h1>See your computer the way a stranger does</h1><p>Pathlight lights up every file someone can really reach, and helps you close the doors you forgot.</p><div class="actions"><a class="main" href="app.html">Open the app</a><a class="side-link" href="https://github.com/404Vardan/pathlight">Get the code</a></div></div>
+    <div class="beat"><h2>A stranger reaches <span data-n="stranger"></span> files</h2><p>This is a small company's computer that we made up. Each key is one file. The higher it stands, the more they can do.</p><p class="key"><span><i style="--c:var(--read)"></i>Read</span><span><i style="--c:var(--change)"></i>Change</span><span><i style="--c:var(--take)"></i>Delete or replace</span></p></div>
+    <div class="beat"><h2>It takes one open folder</h2><p>Arjun's home is 777. A stranger cannot edit the <code>.bashrc</code> in it, but can put another one in its place. It runs the next time Arjun opens a shell.</p></div>
+    <div class="beat"><h2>Then one shared script</h2><p>As Arjun, they can edit <code>/etc/cron.daily/backup</code>. Root runs that file every day.</p></div>
+    <div class="beat"><h2>Two steps, and they are root</h2><p>Every file is theirs. No single permission looked that bad.</p></div>
+    <div class="beat"><h2>Close one folder and the way is gone</h2><p>Pathlight finds the change, lets you try it on the map, and writes the command.</p><p><code id="close-command"></code></p></div>
   </div>
 </section>
 
-<section class="alarms" aria-labelledby="alarms-title">
-  <div class="wrap two">
+<section class="part show">
+  <div class="wrap">
+    <div class="head"><h2>Your whole computer on one map</h2><p class="lead">Pick a person and watch the light spread. Every folder, every file, every way in.</p></div>
+    <a class="shot" href="app.html"><img src="app.webp" width="1440" height="880" loading="lazy" alt="The Pathlight app. A map of folders and files, lit by what a stranger can reach, beside a list of people and problems."></a>
+  </div>
+</section>
+
+<section class="part">
+  <div class="wrap cols">
+    <div><h2>Fix the cause once</h2><p class="lead">Other checks give you a line for every file. Pathlight groups them by the folder or setting behind them.</p></div>
+    <p class="sum"><span><span id="many"></span> <small>warnings</small></span><span class="few"><span id="few"></span> <small>causes</small></span></p>
+  </div>
+</section>
+
+<section class="part asks">
+  <div class="wrap"><h2>Just ask</h2><p class="lead">Type a question in plain words. The answer comes from the real permissions, folder by folder.</p><dl id="asks"></dl></div>
+</section>
+
+<section class="part try" id="try">
+  <div class="wrap">
+    <h2>Try the fix before you run it</h2>
+    <p class="lead">Close a folder on the map first. See who loses what, and only then copy the command.</p>
+    <div class="slide" id="slide">
+      <canvas id="before" aria-hidden="true"></canvas><canvas id="after" class="after" aria-hidden="true"></canvas>
+      <input type="range" min="0" max="100" value="52" id="range" aria-label="Compare the map before and after three fixes">
+      <span class="grip" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg></span>
+    </div>
+    <p class="sides"><span id="side-before"></span><span id="side-after"></span></p>
+    <pre id="three" tabindex="0" aria-label="The three commands"></pre>
+  </div>
+</section>
+
+<section class="part proof" id="proof">
+  <div class="wrap">
+    <div class="cols"><div><h2>Checked against Linux itself</h2><p class="lead" id="score"></p></div><canvas id="squares" role="img" aria-label="One square for every 1,000 answers. All of them were right."></canvas></div>
+    <h3>Would the test notice a mistake?</h3>
+    <p>Yes. We switched off one rule at a time and ran it again. Every break showed up as wrong answers.</p>
+    <div class="bars" id="bars"></div>
+  </div>
+</section>
+
+<section class="part finds">
+  <div class="wrap"><h2>What it looks for</h2><ul>
+    <li><b>Files anyone can change</b><span>Worst when it is a program, because the next person runs their version.</span></li>
+    <li><b>Private files in open folders</b><span>They cannot be read, but they can be deleted or replaced.</span></li>
+    <li><b>Shared folders without the sticky bit</b><span>Everyone can remove everyone else's work.</span></li>
+    <li><b>Secrets others can read</b><span>Keys, passwords and backups, judged by their names. Files are never opened.</span></li>
+    <li><b>Programs that lend out rights</b><span>SUID and SGID programs that no package installed.</span></li>
+    <li><b>Files with no owner</b><span>The next account with that number would inherit them.</span></li>
+    <li><b>SSH files that are too open</b><span>SSH may refuse to use them.</span></li>
+    <li><b>Risks hidden behind one folder</b><span>Safe today, exposed the day somebody opens it.</span></li>
+  </ul></div>
+</section>
+
+<section class="part safe">
+  <div class="wrap">
+    <p class="big">It only looks. It never changes a permission, opens a file or runs what it finds.</p>
+    <p class="big">It stays on your computer. The app answers only to you, and nothing is uploaded.</p>
+    <p class="big">When it is not sure, it says so. A file with an access list is marked, never called safe.</p>
+  </div>
+</section>
+
+<section class="part start" id="start">
+  <div class="wrap cols">
+    <div><h2>Running in a minute</h2><p class="lead">You need Linux or WSL2, and Python 3.11 or newer. There is nothing else to install.</p></div>
+    <ol id="commands">
+      <li><p>Get it</p><div class="cmd"><code>git clone https://github.com/404Vardan/pathlight && cd pathlight</code><button type="button">Copy</button></div></li>
+      <li><p>Open the app on your home folder</p><div class="cmd"><code>python3 -m pathlight.app ~</code><button type="button">Copy</button></div></li>
+      <li><p>Or get a report in the terminal</p><div class="cmd"><code>python3 -m pathlight ~</code><button type="button">Copy</button></div></li>
+    </ol>
+  </div>
+</section>
+
+<section class="part faq">
+  <div class="wrap cols">
+    <h2>Good questions</h2>
     <div>
-      <h2 id="alarms-title">Most alarms ring for a door nobody can reach</h2>
-      <p id="alarms-text"></p>
+      <details><summary>Why not just use ls -l?</summary><p>It shows the mode of one file. Linux also checks every folder on the way, the owner of each one and all your groups. A file marked 666 may be out of reach, and a file marked 600 may be replaced by anyone.</p></details>
+      <details><summary>Does it need root?</summary><p>No. Without root it sees what your own account can see, and it tells you how many folders it could not open.</p></details>
+      <details><summary>Will the fixes break something?</summary><p>They can, if a program relies on the open permission. That is why you try them on the map first and see who loses access. Pathlight never runs them for you.</p></details>
+      <details><summary>Are the break-ins certain?</summary><p>They show what the permissions allow. A login key may be switched off, or an account may never be used. Treat them as doors to close, not as proof that somebody came in.</p></details>
+      <details><summary>What does it not check?</summary><p>SELinux, AppArmor, containers and network shares. Access lists are pointed out but not judged. A scan is one moment, so scan again after a change.</p></details>
     </div>
-    <div class="hundred" id="hundred" role="img"></div>
   </div>
 </section>
 
-<section class="proof" aria-labelledby="proof-title">
-  <div class="wrap">
-    <h2 id="proof-title">We let Linux mark our work</h2>
-    <p class="big" id="score"></p>
-  </div>
-</section>
-
-<section class="go">
-  <div class="wrap">
-    <h2>Walk through it yourself</h2>
-    <a class="button" href="demo.html">Open the demo</a>
-  </div>
+<section class="part end">
+  <div class="wrap"><h2>Find your open door</h2><a class="main" href="app.html">Open the app</a></div>
 </section>
 </main>
-
-<footer>
-  <div class="wrap">
-    <p class="made">Made by</p>
-    <ul class="team"><li>G.J.Chandrasekhar Reddy</li><li>G.Abhinav</li><li>Vardan Desai</li><li>Sufiyan Naveed</li></ul>
-    <p class="fine">3D drawn with three.js (MIT). Type is Overpass (SIL Open Font License).</p>
-  </div>
-</footer>
-<script type="module" src="main.js"></script>
+<footer><div class="wrap"><span>The app opens with an invented computer. Yours stays yours.</span><span>Built with three.js (MIT). Type: Funnel and JetBrains Mono (OFL).</span></div></footer>
+<script type="module" src="land.js"></script>
 </body>
 </html>
