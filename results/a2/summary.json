@@ -1,0 +1,649 @@
+{
+ "experiment": "A2",
+ "run": {
+  "commit": "732bfa1",
+  "finished": "2026-12-31T10:32:39",
+  "python": "3.14.4",
+  "kernel": "6.18.58.1-microsoft-standard-WSL2"
+ },
+ "nothing_changed_by_the_scan": true,
+ "methods": {
+  "pathlight": {
+   "found": 34,
+   "mistakes": 40,
+   "fine": 40,
+   "missed": [
+    "app/credentials.json",
+    "app/passwords.txt",
+    "app/wp-config.php",
+    "exports/2026/january.csv",
+    "team/contracts.txt",
+    "team/payroll.csv"
+   ],
+   "false_alarms": [
+    "talks/lecture.key",
+    "talks/public-cert.pem",
+    "talks/recipes.bak"
+   ],
+   "not_on_the_sheet": [],
+   "precision": 0.918918918918919,
+   "recall": 0.85,
+   "by_kind": {
+    "file others can change": {
+     "mistake": true,
+     "planted": 8,
+     "flagged": 8
+    },
+    "folder others can change": {
+     "mistake": true,
+     "planted": 5,
+     "flagged": 5
+    },
+    "file others can replace": {
+     "mistake": true,
+     "planted": 7,
+     "flagged": 6
+    },
+    "unusual special program": {
+     "mistake": true,
+     "planted": 5,
+     "flagged": 5
+    },
+    "secret others can read": {
+     "mistake": true,
+     "planted": 9,
+     "flagged": 6
+    },
+    "SSH wider than allowed": {
+     "mistake": true,
+     "planted": 4,
+     "flagged": 4
+    },
+    "access given by an ACL": {
+     "mistake": true,
+     "planted": 2,
+     "flagged": 0
+    },
+    "shielded by a private folder": {
+     "mistake": false,
+     "planted": 10,
+     "flagged": 0
+    },
+    "sticky folder": {
+     "mistake": false,
+     "planted": 3,
+     "flagged": 0
+    },
+    "link": {
+     "mistake": false,
+     "planted": 4,
+     "flagged": 0
+    },
+    "pipe": {
+     "mistake": false,
+     "planted": 2,
+     "flagged": 0
+    },
+    "public by design": {
+     "mistake": false,
+     "planted": 10,
+     "flagged": 0
+    },
+    "shared with a group only": {
+     "mistake": false,
+     "planted": 4,
+     "flagged": 0
+    },
+    "special bit with no effect": {
+     "mistake": false,
+     "planted": 2,
+     "flagged": 0
+    },
+    "harmless name that looks private": {
+     "mistake": false,
+     "planted": 3,
+     "flagged": 3
+    },
+    "normal, with an ACL": {
+     "mistake": false,
+     "planted": 2,
+     "flagged": 0
+    }
+   }
+  },
+  "find": {
+   "found": 28,
+   "mistakes": 40,
+   "fine": 40,
+   "missed": [
+    "app/credentials.json",
+    "app/passwords.txt",
+    "app/wp-config.php",
+    "dropzone/form.txt",
+    "exports/2026/january.csv",
+    "exports/totals.csv",
+    "shared/report.txt",
+    "shared/start.sh",
+    "team/contracts.txt",
+    "team/payroll.csv",
+    "uploads/list.csv",
+    "web/cache/index.html"
+   ],
+   "false_alarms": [
+    "closed/data.csv",
+    "closed/id_rsa.bak",
+    "closed/import",
+    "docs/.env.example",
+    "docs/old-tool",
+    "private/.env",
+    "private/backup.sh",
+    "private/diary.txt",
+    "private/old.sql",
+    "private/server.key",
+    "private/work",
+    "talks/lecture.key",
+    "talks/public-cert.pem",
+    "talks/recipes.bak"
+   ],
+   "not_on_the_sheet": [],
+   "precision": 0.6666666666666666,
+   "recall": 0.7,
+   "by_kind": {
+    "file others can change": {
+     "mistake": true,
+     "planted": 8,
+     "flagged": 8
+    },
+    "folder others can change": {
+     "mistake": true,
+     "planted": 5,
+     "flagged": 5
+    },
+    "file others can replace": {
+     "mistake": true,
+     "planted": 7,
+     "flagged": 0
+    },
+    "unusual special program": {
+     "mistake": true,
+     "planted": 5,
+     "flagged": 5
+    },
+    "secret others can read": {
+     "mistake": true,
+     "planted": 9,
+     "flagged": 6
+    },
+    "SSH wider than allowed": {
+     "mistake": true,
+     "planted": 4,
+     "flagged": 4
+    },
+    "access given by an ACL": {
+     "mistake": true,
+     "planted": 2,
+     "flagged": 0
+    },
+    "shielded by a private folder": {
+     "mistake": false,
+     "planted": 10,
+     "flagged": 9
+    },
+    "sticky folder": {
+     "mistake": false,
+     "planted": 3,
+     "flagged": 0
+    },
+    "link": {
+     "mistake": false,
+     "planted": 4,
+     "flagged": 0
+    },
+    "pipe": {
+     "mistake": false,
+     "planted": 2,
+     "flagged": 0
+    },
+    "public by design": {
+     "mistake": false,
+     "planted": 10,
+     "flagged": 1
+    },
+    "shared with a group only": {
+     "mistake": false,
+     "planted": 4,
+     "flagged": 0
+    },
+    "special bit with no effect": {
+     "mistake": false,
+     "planted": 2,
+     "flagged": 1
+    },
+    "harmless name that looks private": {
+     "mistake": false,
+     "planted": 3,
+     "flagged": 3
+    },
+    "normal, with an ACL": {
+     "mistake": false,
+     "planted": 2,
+     "flagged": 0
+    }
+   }
+  }
+ },
+ "marked_low": [
+  "closed/data.csv",
+  "closed/id_rsa.bak",
+  "closed/import",
+  "private/.env",
+  "private/backup.sh",
+  "private/diary.txt",
+  "private/old.sql",
+  "private/server.key",
+  "private/work",
+  "private/work/draft.txt"
+ ],
+ "marked_acl": 4,
+ "findings": [
+  {
+   "rule": "R1",
+   "level": "Critical",
+   "certainty": "confirmed",
+   "sentence": "Any user on this computer can change this file: it is 4777 and every folder on the way lets them through. Whoever runs it next runs their version.",
+   "path": "bin/open-helper"
+  },
+  {
+   "rule": "R4",
+   "level": "Critical",
+   "certainty": "confirmed",
+   "sentence": "Whoever runs this program gets the rights of its owner, and it is not one of the system programs known to need that (mode 4777). Any user on this computer can also change it.",
+   "path": "bin/open-helper"
+  },
+  {
+   "rule": "R1",
+   "level": "Critical",
+   "certainty": "confirmed",
+   "sentence": "Any user on this computer can change this file: it is 666 and every folder on the way lets them through. Whoever runs it next runs their version.",
+   "path": "work/deploy.sh"
+  },
+  {
+   "rule": "R1",
+   "level": "Critical",
+   "certainty": "confirmed",
+   "sentence": "Any user on this computer can change this file: it is 777 and every folder on the way lets them through. Whoever runs it next runs their version.",
+   "path": "work/run-all"
+  },
+  {
+   "rule": "R1",
+   "level": "Critical",
+   "certainty": "confirmed",
+   "sentence": "Any user on this computer can change this file: it is 757 and every folder on the way lets them through. Whoever runs it next runs their version.",
+   "path": "work/tools/build.py"
+  },
+  {
+   "rule": "R5",
+   "level": "High",
+   "certainty": "confirmed",
+   "sentence": "Any user on this computer can read this private-looking file: it is 644 and every folder on the way lets them through.",
+   "path": "app/.env"
+  },
+  {
+   "rule": "R5",
+   "level": "High",
+   "certainty": "confirmed",
+   "sentence": "Any user on this computer can read this private-looking file: it is 644 and every folder on the way lets them through.",
+   "path": "app/.pgpass"
+  },
+  {
+   "rule": "R5",
+   "level": "High",
+   "certainty": "confirmed",
+   "sentence": "Any user on this computer can read this private-looking file: it is 644 and every folder on the way lets them through.",
+   "path": "app/db-backup.sql"
+  },
+  {
+   "rule": "R5",
+   "level": "High",
+   "certainty": "confirmed",
+   "sentence": "Any user on this computer can read this private-looking file: it is 644 and every folder on the way lets them through.",
+   "path": "app/id_ed25519"
+  },
+  {
+   "rule": "R5",
+   "level": "High",
+   "certainty": "confirmed",
+   "sentence": "Any user on this computer can read this private-looking file: it is 644 and every folder on the way lets them through.",
+   "path": "app/server.key"
+  },
+  {
+   "rule": "R5",
+   "level": "High",
+   "certainty": "confirmed",
+   "sentence": "Any user on this computer can read this private-looking file: it is 604 and every folder on the way lets them through.",
+   "path": "app/vault.kdbx"
+  },
+  {
+   "rule": "R4",
+   "level": "High",
+   "certainty": "confirmed",
+   "sentence": "Whoever runs this program gets the rights of its owner, and it is not one of the system programs known to need that (mode 4755).",
+   "path": "bin/helper"
+  },
+  {
+   "rule": "R4",
+   "level": "High",
+   "certainty": "confirmed",
+   "sentence": "Whoever runs this program gets the rights of its owner, and it is not one of the system programs known to need that (mode 4755).",
+   "path": "bin/passwd"
+  },
+  {
+   "rule": "R4",
+   "level": "High",
+   "certainty": "confirmed",
+   "sentence": "Whoever runs this program gets the rights of its owner, and it is not one of the system programs known to need that (mode 4711).",
+   "path": "bin/quiet"
+  },
+  {
+   "rule": "R4",
+   "level": "High",
+   "certainty": "confirmed",
+   "sentence": "Whoever runs this program gets the rights of its group, and it is not one of the system programs known to need that (mode 2755).",
+   "path": "bin/report-tool"
+  },
+  {
+   "rule": "R2",
+   "level": "High",
+   "certainty": "confirmed",
+   "sentence": "Any user on this computer can add, delete and replace files in this folder: it is 773 with no sticky bit.",
+   "path": "dropzone"
+  },
+  {
+   "rule": "R3",
+   "level": "High",
+   "certainty": "confirmed",
+   "sentence": "Any user on this computer can delete or replace this file: the file itself is 644, but its folder \"dropzone\" is 773 with no sticky bit.",
+   "path": "dropzone/form.txt"
+  },
+  {
+   "rule": "R2",
+   "level": "High",
+   "certainty": "confirmed",
+   "sentence": "Any user on this computer can add, delete and replace files in this folder: it is 777 with no sticky bit.",
+   "path": "exports"
+  },
+  {
+   "rule": "R3",
+   "level": "High",
+   "certainty": "confirmed",
+   "sentence": "Any user on this computer can delete or replace this file: the file itself is 644, but its folder \"exports\" is 777 with no sticky bit.",
+   "path": "exports/totals.csv"
+  },
+  {
+   "rule": "R2",
+   "level": "High",
+   "certainty": "confirmed",
+   "sentence": "Any user on this computer can add, delete and replace files in this folder: it is 777 with no sticky bit.",
+   "path": "shared"
+  },
+  {
+   "rule": "R3",
+   "level": "High",
+   "certainty": "confirmed",
+   "sentence": "Any user on this computer can delete or replace this file: the file itself is 600, but its folder \"shared\" is 777 with no sticky bit.",
+   "path": "shared/report.txt"
+  },
+  {
+   "rule": "R3",
+   "level": "High",
+   "certainty": "confirmed",
+   "sentence": "Any user on this computer can delete or replace this file: the file itself is 755, but its folder \"shared\" is 777 with no sticky bit.",
+   "path": "shared/start.sh"
+  },
+  {
+   "rule": "R5",
+   "level": "High",
+   "certainty": "confirmed",
+   "sentence": "Any user on this computer can read this private-looking file: it is 644 and every folder on the way lets them through.",
+   "path": "talks/lecture.key"
+  },
+  {
+   "rule": "R5",
+   "level": "High",
+   "certainty": "confirmed",
+   "sentence": "Any user on this computer can read this private-looking file: it is 644 and every folder on the way lets them through.",
+   "path": "talks/public-cert.pem"
+  },
+  {
+   "rule": "R5",
+   "level": "High",
+   "certainty": "confirmed",
+   "sentence": "Any user on this computer can read this private-looking file: it is 644 and every folder on the way lets them through.",
+   "path": "talks/recipes.bak"
+  },
+  {
+   "rule": "R2",
+   "level": "High",
+   "certainty": "confirmed",
+   "sentence": "Any user on this computer can add, delete and replace files in this folder: it is 757 with no sticky bit.",
+   "path": "uploads"
+  },
+  {
+   "rule": "R3",
+   "level": "High",
+   "certainty": "confirmed",
+   "sentence": "Any user on this computer can delete or replace this file: the file itself is 640, but its folder \"uploads\" is 757 with no sticky bit.",
+   "path": "uploads/list.csv"
+  },
+  {
+   "rule": "R2",
+   "level": "High",
+   "certainty": "confirmed",
+   "sentence": "Any user on this computer can add, delete and replace files in this folder: it is 777 with no sticky bit.",
+   "path": "web/cache"
+  },
+  {
+   "rule": "R3",
+   "level": "High",
+   "certainty": "confirmed",
+   "sentence": "Any user on this computer can delete or replace this file: the file itself is 644, but its folder \"cache\" is 777 with no sticky bit.",
+   "path": "web/cache/index.html"
+  },
+  {
+   "rule": "R1",
+   "level": "High",
+   "certainty": "confirmed",
+   "sentence": "Any user on this computer can change this file: it is 666 and every folder on the way lets them through.",
+   "path": "work/hall/list.txt"
+  },
+  {
+   "rule": "R1",
+   "level": "High",
+   "certainty": "confirmed",
+   "sentence": "Any user on this computer can change this file: it is 662 and every folder on the way lets them through.",
+   "path": "work/inbox.csv"
+  },
+  {
+   "rule": "R1",
+   "level": "High",
+   "certainty": "confirmed",
+   "sentence": "Any user on this computer can change this file: it is 666 and every folder on the way lets them through.",
+   "path": "work/notes.txt"
+  },
+  {
+   "rule": "R1",
+   "level": "High",
+   "certainty": "confirmed",
+   "sentence": "Any user on this computer can change this file: it is 666 and every folder on the way lets them through.",
+   "path": "work/plan 2026.txt"
+  },
+  {
+   "rule": "R1",
+   "level": "High",
+   "certainty": "confirmed",
+   "sentence": "Any user on this computer can change this file: it is 646 and every folder on the way lets them through.",
+   "path": "work/site.conf"
+  },
+  {
+   "rule": "R7",
+   "level": "Medium",
+   "certainty": "confirmed",
+   "sentence": "The mode is 775, which is wider than SSH accepts, so SSH may refuse to use it.",
+   "path": "ana/.ssh"
+  },
+  {
+   "rule": "R7",
+   "level": "Medium",
+   "certainty": "confirmed",
+   "sentence": "The mode is 644, which is wider than SSH accepts, so SSH may refuse to use it.",
+   "path": "app/id_ed25519"
+  },
+  {
+   "rule": "R7",
+   "level": "Medium",
+   "certainty": "confirmed",
+   "sentence": "The mode is 664, which is wider than SSH accepts, so SSH may refuse to use it.",
+   "path": "ben/.ssh/authorized_keys"
+  },
+  {
+   "rule": "R7",
+   "level": "Medium",
+   "certainty": "confirmed",
+   "sentence": "The mode is 664, which is wider than SSH accepts, so SSH may refuse to use it.",
+   "path": "ben/.ssh/config"
+  },
+  {
+   "rule": "R7",
+   "level": "Medium",
+   "certainty": "confirmed",
+   "sentence": "The mode is 640, which is wider than SSH accepts, so SSH may refuse to use it.",
+   "path": "ben/.ssh/id_rsa"
+  },
+  {
+   "rule": "R8",
+   "level": "Low",
+   "certainty": "confirmed",
+   "sentence": "Safe now, because the folder \"closed\" keeps others out. If that folder is opened, any user on this computer could change this file (mode 666).",
+   "path": "closed/data.csv"
+  },
+  {
+   "rule": "R8",
+   "level": "Low",
+   "certainty": "confirmed",
+   "sentence": "Safe now, because the folder \"closed\" keeps others out. If that folder is opened, any user on this computer could read this private-looking file (mode 644).",
+   "path": "closed/id_rsa.bak"
+  },
+  {
+   "rule": "R8",
+   "level": "Low",
+   "certainty": "confirmed",
+   "sentence": "Safe now, because the folder \"closed\" keeps others out. If that folder is opened, any user on this computer could add, delete and replace files in this folder (mode 777).",
+   "path": "closed/import"
+  },
+  {
+   "rule": "R8",
+   "level": "Low",
+   "certainty": "confirmed",
+   "sentence": "Safe now, because the folder \"private\" keeps others out. If that folder is opened, any user on this computer could read this private-looking file (mode 644).",
+   "path": "private/.env"
+  },
+  {
+   "rule": "R8",
+   "level": "Low",
+   "certainty": "confirmed",
+   "sentence": "Safe now, because the folder \"private\" keeps others out. If that folder is opened, any user on this computer could change this file (mode 777).",
+   "path": "private/backup.sh"
+  },
+  {
+   "rule": "R8",
+   "level": "Low",
+   "certainty": "confirmed",
+   "sentence": "Safe now, because the folder \"private\" keeps others out. If that folder is opened, any user on this computer could change this file (mode 666).",
+   "path": "private/diary.txt"
+  },
+  {
+   "rule": "R8",
+   "level": "Low",
+   "certainty": "confirmed",
+   "sentence": "Safe now, because the folder \"private\" keeps others out. If that folder is opened, any user on this computer could change this file (mode 666).",
+   "path": "private/old.sql"
+  },
+  {
+   "rule": "R8",
+   "level": "Low",
+   "certainty": "confirmed",
+   "sentence": "Safe now, because the folder \"private\" keeps others out. If that folder is opened, any user on this computer could read this private-looking file (mode 644).",
+   "path": "private/server.key"
+  },
+  {
+   "rule": "R8",
+   "level": "Low",
+   "certainty": "confirmed",
+   "sentence": "Safe now, because the folder \"private\" keeps others out. If that folder is opened, any user on this computer could add, delete and replace files in this folder (mode 777).",
+   "path": "private/work"
+  },
+  {
+   "rule": "R8",
+   "level": "Low",
+   "certainty": "confirmed",
+   "sentence": "Safe now, because the folder \"private\" keeps others out. If that folder is opened, any user on this computer could delete or replace this file (mode 600).",
+   "path": "private/work/draft.txt"
+  }
+ ],
+ "find_commands": {
+  "file anyone may write": [
+   "bin/open-helper",
+   "closed/data.csv",
+   "private/backup.sh",
+   "private/diary.txt",
+   "private/old.sql",
+   "work/deploy.sh",
+   "work/hall/list.txt",
+   "work/inbox.csv",
+   "work/notes.txt",
+   "work/plan 2026.txt",
+   "work/run-all",
+   "work/site.conf",
+   "work/tools/build.py"
+  ],
+  "folder anyone may write, no sticky bit": [
+   "closed/import",
+   "dropzone",
+   "exports",
+   "private/work",
+   "shared",
+   "uploads",
+   "web/cache"
+  ],
+  "SUID or SGID file": [
+   "bin/helper",
+   "bin/open-helper",
+   "bin/passwd",
+   "bin/quiet",
+   "bin/report-tool",
+   "docs/old-tool"
+  ],
+  "private name anyone may read": [
+   "app/.env",
+   "app/.pgpass",
+   "app/db-backup.sql",
+   "app/id_ed25519",
+   "app/server.key",
+   "app/vault.kdbx",
+   "closed/id_rsa.bak",
+   "docs/.env.example",
+   "private/.env",
+   "private/server.key",
+   "talks/lecture.key",
+   "talks/public-cert.pem",
+   "talks/recipes.bak"
+  ],
+  "no owner or group": [],
+  "SSH folder or file too open": [
+   "ana/.ssh",
+   "ben/.ssh/authorized_keys",
+   "ben/.ssh/config",
+   "ben/.ssh/id_rsa"
+  ]
+ }
+}
