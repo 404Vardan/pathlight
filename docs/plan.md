@@ -40,7 +40,7 @@ Ubuntu 26.04.1 on WSL2, ext4 home, Python 3.14.4, git 2.53, 12 CPU threads. `sud
 
 10. **What one command can re-create.** `run_all.py` cannot repeat human work (A2 answer sheet, A3 labels), so it reuses the saved files. Timings differ on each run, so reports are always built from the same saved run. A1 asks for the `sudo` password.
 11. **Which SUID programs are normal (R4).** Three things must hold: the name is on a short list in `rules.py`, root owns the file, and a package installed it. A package alone is not enough, because someone may add SUID to a packaged program such as `bash`. The list was written before any A3 scan and is not changed to make A3 look better.
-12. **Website.** `site/index.html` is the landing page: a short story and no tools. The tools are on `site/demo.html`. All answers come from `site/make_data.py`, which asks Pathlight. A second landing page in a different style comes after everything else is finished; the first one is kept, and the team picks.
+12. **App and website.** `pathlight/app.py` serves the app to this computer only, with a secret key, and never writes. `site/engine.js` repeats the rules of `access.py` so that a fix can be tried before it is real; `tests/engine.test.mjs` compares both on random trees. The website (`site/index.html`) shows the same app on an invented computer made by `site/make_sample.py`. The first landing page, the 3D house, is kept as `site/house.html`.
 
 ## Review focus
 

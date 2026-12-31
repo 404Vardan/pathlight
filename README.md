@@ -2,7 +2,7 @@
 
 **Who can really open this file?**
 
-![A cutaway house. Each room is a folder, and each door is that folder's permission](docs/house.png)
+![The Pathlight app: a map of every file, lit by what one person can reach](site/app.webp)
 
 Most permission checks read one file's mode and stop there. Linux does not. It checks every folder on
 the way first, so a file that says yes to everyone may be out of reach, and a locked file may still be
@@ -18,14 +18,28 @@ You need Linux or WSL2, and Python 3.11 or newer. There is nothing to install. K
 Linux home, not under `/mnt/c`, because Windows drives do not hold real Linux permissions.
 
 ```
-python3 -m lab.demo_tree
-python3 -m pathlight tmp-lab-demo/tree --assume-reachable --html demo.html
+python3 -m pathlight.app ~
 ```
 
-The first line makes a demo folder with known problems. The second checks it as a stranger and saves a
-page you can open in a browser. Use `--as NAME` to check for a real user instead.
+This prints an address. Open it in your browser to explore your home folder. In the app you can:
 
-To see the website:
+- see the computer as any person on it, on a map of every file
+- ask "who can change backup" in plain words
+- see break-ins: how one account could take over another, step by step
+- try a fix on the map, see who loses access, and copy the commands
+
+The app only answers this computer, and only with the key in that address. Nothing is uploaded.
+
+For a report in the terminal, or a page to keep:
+
+```
+python3 -m pathlight ~ --html report.html
+```
+
+Use `--as NAME` to check for a real user instead of a stranger. `python3 -m lab.demo_tree` makes a small
+folder with known problems to practise on.
+
+To see the website, with the app on an invented computer:
 
 ```
 python3 -m http.server 8000 --bind 127.0.0.1 --directory site
@@ -45,17 +59,21 @@ a real computer.
 python3 -m unittest
 ```
 
-Three tests need root and are skipped without it.
+Three tests need root and are skipped without it. The app works out access again in the browser, so that
+you can try a fix. `node --test tests/engine.test.mjs` checks that it always agrees with the Python code.
 
 ## What it cannot tell you
 
 - Files with an access list (ACL) are marked "not fully checked", never called safe.
 - It does not read SELinux, AppArmor, containers or network shares.
 - A scan is one moment. Permissions can change a second later.
+- Break-ins show what permissions allow. They do not prove that an account or key is in use.
+- The app shows at most 40,000 items at once, and says so when it stops there.
 - Private-looking files are judged by name, so a secret with an ordinary name is missed.
 
 ## Made by
 
 G.J.Chandrasekhar Reddy, G.Abhinav, Vardan Desai and Sufiyan Naveed
 
-3D is drawn with [three.js](https://threejs.org) (MIT). The typeface is Overpass (SIL Open Font License).
+3D is drawn with [three.js](https://threejs.org) (MIT). The typefaces are Funnel, JetBrains Mono
+and Overpass (SIL Open Font License).
