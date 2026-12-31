@@ -1,6 +1,6 @@
 # Pathlight
 
-**Who can really open this file?**
+**Who can really open this file?** [See the website](https://404vardan.github.io/pathlight/) or [try the app on an invented computer](https://404vardan.github.io/pathlight/app.html).
 
 ![The Pathlight app: a map of every file, lit by what one person can reach](site/app.webp)
 
