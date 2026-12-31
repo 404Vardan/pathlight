@@ -7,3 +7,7 @@ tmp-lab-*/
 results/a1/work/
 reference/
 docs/design.md
+reports/team.json
+reports/*.docx
+reports/*.pdf
+reports/fig*.png

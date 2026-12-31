@@ -170,23 +170,23 @@ ask(folder, paths, who) -> dict[path, {"read","write","delete","run","move": boo
 
 ### Task 10: A2, planted mistakes
 **Files:** `lab/plant.py`, `lab/PLANTING.md`, `experiments/a2.py`, `results/a2/`
-- [ ] **A teammate who did not write the rules** plants about 40 mistakes and 40 look-alikes and keeps the answer sheet out of the repository until Pathlight's output is saved.
-- [ ] Compare with a fair set of `find` commands written down in the script. Report precision, recall and a list of misses. Rules are not changed after seeing the sheet; if one is a real bug, both results are reported.
+- [ ] **Still open.** A first round used our own sheet (`lab/plant.py`) and the paper says so. **A teammate who did not write the rules** plants about 40 mistakes and 40 look-alikes and keeps the answer sheet out of the repository until Pathlight's output is saved.
+- [x] Compare with a fair set of `find` commands written down in the script. Report precision, recall and a list of misses. Rules are not changed after seeing the sheet; if one is a real bug, both results are reported.
 
 ### Task 11: A3, A4, A5
 **Files:** `experiments/a3.py`, `a4.py`, `a5.py`, `results/a3/` to `a5/`
-- [ ] A3: scan `/etc`, `/usr` and home. Save alert counts and 30 random alerts. **Two teammates** label them separately. Report agreement. Paths from home are masked before anything goes in a report.
-- [ ] A4: 1,000, 10,000 and 100,000 files, 5 runs each, first run shown apart.
-- [ ] A5: on a copy of the A2 folder, a lab script applies the fixes. Check the finding is gone and the owner can still use the file.
+- [ ] A3: scan `/etc`, `/usr` and home. Alert counts are done. Still open: 30 random alerts. **Two teammates** label them separately. Report agreement. Paths from home are masked before anything goes in a report.
+- [x] A4: 1,000, 10,000 and 100,000 files, 5 runs each, first run shown apart.
+- [x] A5: on a copy of the A2 folder, a lab script applies the fixes. Check the finding is gone and the owner can still use the file.
 - [ ] Graphs. **CHECKPOINT.**
 
 ## Phase 5: reports
 
 ### Task 15: Paper
 **Files:** `reports/build.py`, `reports/check_numbers.py`, `submission/`
-- [ ] Layout copied from the sample: A4, Times New Roman 10 pt, title 24 pt, two columns, margins 0.75 in top, 1 in bottom, 0.625 in sides, 9 pt abstract, 8 pt tables and references.
-- [ ] Open and check every reference before citing. Drop any that cannot be confirmed.
-- [ ] Title: "Linux File Permission Auditor: Path-Aware Checking Validated Against the Kernel".
+- [x] Layout copied from the sample: A4, Times New Roman 10 pt, title 24 pt, two columns, margins 0.75 in top, 1 in bottom, 0.625 in sides, 9 pt abstract, 8 pt tables and references.
+- [x] Open and check every reference before citing. Drop any that cannot be confirmed.
+- [x] Title: "Linux File Permission Auditor: Path-Aware Checking Validated Against the Kernel".
 - [ ] Names and emails as Vardan gives them. AI acknowledgment sentence approved first.
 - [ ] Numbers come from `results/` by code. `check_numbers.py` fails if one does not match. PDFs, 4-6 and 2-4 pages. **CHECKPOINT.**
 
