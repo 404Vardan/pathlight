@@ -142,21 +142,21 @@ ask(folder, paths, who) -> dict[path, {"read","write","delete","run","move": boo
 ### Task 6: Known-good list
 **Files:** `pathlight/system.py`, `tests/test_system.py`
 **Produces:** `packaged(paths: list[str]) -> set[str]` (`dpkg -S`, asks for both `/bin` and `/usr/bin` spellings; empty set if there is no dpkg); `group_size(gid) -> int`; `owner_exists(uid) -> bool`; `group_exists(gid) -> bool`; `path_folders() -> set[str]`
-- [ ] Tests with a fake `dpkg` answer and with dpkg missing. Commit.
+- [x] Tests with a fake `dpkg` answer and with dpkg missing. Commit.
 
 ### Task 7: Rules R1 to R8
 **Files:** `pathlight/rules.py`, `tests/test_rules.py`
 **Consumes:** `Item`, `check_access`, Task 6
 **Produces:** `Finding(rule, level, path, who, actions, proof, sentence, fix, warning, certainty, reason)`; `check(item, who, system) -> list[Finding]`
-- [ ] For each rule, one test that must fire and one look-alike that must not. Look-alikes: `/tmp` 1777, `/dev/null`, a 777 link, a socket, packaged `sudo`, `.ssh` at 755, a `.pub` key at 644.
-- [ ] R4 is Critical if strangers can write to it. R1 is Critical for scripts, programs and PATH folders.
-- [ ] R8 replaces R1, R2, R3 or R5 when a parent folder blocks access. It is never reported beside them for the same file.
-- [ ] An ACL on the path gives certainty `not fully checked` with the reason "has ACL, not fully evaluated". Totals keep the two kinds apart. Commit.
+- [x] For each rule, one test that must fire and one look-alike that must not. Look-alikes: `/tmp` 1777, `/dev/null`, a 777 link, a socket, packaged `sudo`, `.ssh` at 755, a `.pub` key at 644.
+- [x] R4 is Critical if strangers can write to it. R1 is Critical for scripts, programs and PATH folders.
+- [x] R8 replaces R1, R2, R3 or R5 when a parent folder blocks access. It is never reported beside them for the same file.
+- [x] An ACL on the path gives certainty `not fully checked` with the reason "has ACL, not fully evaluated". Totals keep the two kinds apart. Commit.
 
 ### Task 8: Sentences and fixes
 **Files:** `pathlight/explain.py`, `tests/test_explain.py`
 **Produces:** `explain(finding, item) -> Finding` with `sentence`, `fix`, `warning` filled in; `show(path) -> str` escapes control characters
-- [ ] Tests: `chmod o-w` and never a whole mode; `shlex.quote` on a name with spaces, a quote, `$(x)` and a leading `-`; no `-R` anywhere; each fix states what may stop working. Commit.
+- [x] Tests: `chmod o-w` and never a whole mode; `shlex.quote` on a name with spaces, a quote, `$(x)` and a leading `-`; no `-R` anywhere; each fix states what may stop working. Commit.
 
 ### Task 9: Output and demo folder
 **Files:** `pathlight/report.py`, `pathlight/__main__.py`, `lab/demo_tree.py`, `tests/test_report.py`
